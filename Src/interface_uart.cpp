@@ -15,7 +15,7 @@
 // DMA open loop continous circular buffer
 // 1ms delay periodic, chase DMA ptr around
 static uint8_t dma_tx_buffer[UART_RX_BUFFER_SIZE];
-static uint8_t tx_len = 0;
+
 
 typedef struct
 {
@@ -72,9 +72,18 @@ static void uart_server_thread(const void * ctx) {
 
 void start_uart_server() {
 
-    // Start UART communication thread
-    osThreadDef(uart_server_thread_def, uart_server_thread, osPriorityNormal, 0, stack_size_uart_thread / sizeof(StackType_t) /* the ascii protocol needs considerable stack space */);
-    uart_thread = osThreadCreate(osThread(uart_server_thread_def), NULL);
+		// Define thread attributes with const name
+		static const osThreadDef_t uart_thread_def = {
+			.name = const_cast<char*>("uart_server"),  // const char* instead of char*
+			.pthread = uart_server_thread,
+			.tpriority = osPriorityNormal,
+			.instances = 0,
+			.stacksize = stack_size_uart_thread / sizeof(StackType_t)
+		};
+	
+		// Create thread using the defined attributes
+		uart_thread = osThreadCreate(&uart_thread_def, NULL);
+
 }
 
 

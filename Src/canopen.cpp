@@ -132,7 +132,7 @@ static const OD_Entry_t OD_List[] = {
 
 // Find entry in object dictionary
 const OD_Entry_t* OD_FindEntry(uint16_t index, uint8_t subindex) {
-    for(int i = 0; i < OD_ENTRIES_COUNT; i++) {
+    for(size_t i = 0; i < OD_ENTRIES_COUNT; i++) {
         if(OD_List[i].index == index) {
             return &OD_List[i];
         }

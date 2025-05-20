@@ -91,10 +91,6 @@ int32_t *  Axis::get_pos_src(bool is_gear_position){
     }
     return pos_src_;
 }
-static void step_cb_wrapper(void* ctx) {
-    reinterpret_cast<Axis*>(ctx)->step_cb();
-}
-
 void Axis::get_axis_state(axis_state_t* state)
 {
 

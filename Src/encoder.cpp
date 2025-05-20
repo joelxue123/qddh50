@@ -19,10 +19,6 @@ Encoder::Encoder(const EncoderHardwareConfig_t& hw_config,
     }
 }
 
-static void enc_index_cb_wrapper(void* ctx) {
-    reinterpret_cast<Encoder*>(ctx)->enc_index_cb();
-}
-
 void Encoder::set_cs_high(void)
 {
     if(mode_ & MODE_FLAG_ABS)
@@ -376,48 +372,7 @@ void Encoder::sample_now() {
 }
 
 bool Encoder::abs_spi_init(){
-//     if ((mode_ & MODE_FLAG_ABS) == 0x0)
-//         return false;
-
-//     SPI_HandleTypeDef * spi = hw_config_.motor_spi;
-//     spi->Init.Mode = SPI_MODE_MASTER;
-//     spi->Init.Direction = SPI_DIRECTION_2LINES;
-//     spi->Init.DataSize = SPI_DATASIZE_8BIT;
-//     spi->Init.CLKPolarity = SPI_POLARITY_HIGH;
-//     spi->Init.CLKPhase = SPI_PHASE_2EDGE;
-//     spi->Init.NSS = SPI_NSS_SOFT;
-//     spi->Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
-//     spi->Init.FirstBit = SPI_FIRSTBIT_MSB;
-//     spi->Init.TIMode = SPI_TIMODE_DISABLE;
-//     spi->Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-//     spi->Init.CRCPolynomial = 7;
-//     if (mode_ == MODE_SPI_ABS_AEAT) {
-//         spi->Init.CLKPolarity = SPI_POLARITY_HIGH;
-//     }
-//     HAL_SPI_DeInit(spi);
-//     //HAL_SPI_Init(spi);
-//     __HAL_SPI_ENABLE(spi);
-
-//     spi = hw_config_.GearboxOutputEncoder_spi;
-//     spi->Init.Mode = SPI_MODE_MASTER;
-//     spi->Init.Direction = SPI_DIRECTION_2LINES;
-//     spi->Init.DataSize = SPI_DATASIZE_8BIT;
-//     spi->Init.CLKPolarity = SPI_POLARITY_HIGH;
-//     spi->Init.CLKPhase = SPI_PHASE_2EDGE;
-//     spi->Init.NSS = SPI_NSS_SOFT;
-//     spi->Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
-//     spi->Init.FirstBit = SPI_FIRSTBIT_MSB;
-//     spi->Init.TIMode = SPI_TIMODE_DISABLE;
-//     spi->Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-//     spi->Init.CRCPolynomial = 7;
-//     if (mode_ == MODE_SPI_ABS_AEAT) {
-//         spi->Init.CLKPolarity = SPI_POLARITY_HIGH;
-//     }
-//     HAL_SPI_DeInit(spi);
-//    // HAL_SPI_Init(spi);
-//     __HAL_SPI_ENABLE(spi);
-
-//     return true;
+    return true;
 }
 
 

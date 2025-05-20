@@ -22,7 +22,7 @@ TARGET = EVSPIN32G4_Shinano
 # debug build?
 DEBUG = 1
 # optimization
-OPT = -O3
+OPT = -O2
 
 
 #######################################
@@ -163,6 +163,7 @@ Src/CurrentTest.cpp
 
 
 
+
 # Add to binaries section after CC definition
 CXX = $(PREFIX)g++
 
@@ -179,6 +180,9 @@ CFLAGS += -fshort-wchar
 ifeq ($(DEBUG), 1)
 CXXFLAGS += -g -gdwarf-2
 endif
+
+
+
 # ASM sources
 ASM_SOURCES =  \
 startup_stm32g431xx.s
@@ -266,6 +270,9 @@ endif
 # Generate dependency information
 CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
 
+CXXFLAGS += -fstack-usage
+CFLAGS += -fstack-usage
+
 
 #######################################
 # LDFLAGS
@@ -281,6 +288,9 @@ LIBS += -lmp-G4-MDK-ARM_ARMv7-M
 
 
 LDFLAGS = $(MCU) -specs=nano.specs -T$(LDSCRIPT) $(LIBDIR) $(LIBS) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--cref -Wl,--gc-sections
+LDFLAGS += -Wl,--print-memory-usage
+
+
 
 # Add to CXXFLAGS and CFLAGS
 CXXFLAGS += -fshort-wchar
