@@ -145,7 +145,7 @@ bool ODriveCAN::start_can_server() {
 
     // Create CAN server thread using CMSIS-RTOS v1
     osThreadDef_t thread_def;
-    thread_def.name = "can_server";
+    thread_def.name = const_cast <char *>("can_server");
     thread_def.pthread = (os_pthread)can_server_thread_wrapper;
     thread_def.tpriority = osPriorityRealtime;
     thread_def.instances = 0;

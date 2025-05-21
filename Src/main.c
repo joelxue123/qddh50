@@ -161,11 +161,11 @@ int main(void)
 
   /* Create the thread(s) */
   /* definition and creation of mediumFrequency */
-  osThreadDef(mediumFrequency, startMediumFrequencyTask, osPriorityNormal, 0, mediumFrequencyHandle_stack_size);
+  osThreadDef(mediumFrequency, startMediumFrequencyTask, osPriorityAboveNormal, 0, mediumFrequencyHandle_stack_size);
   mediumFrequencyHandle = osThreadCreate(osThread(mediumFrequency), NULL);
 
   /* definition and creation of safety */
-  osThreadDef(safety, StartSafetyTask, osPriorityAboveNormal, 0, 128);
+  osThreadDef(safety, StartSafetyTask, osPriorityNormal, 0, 128);
   safetyHandle = osThreadCreate(osThread(safety), NULL);
 
 

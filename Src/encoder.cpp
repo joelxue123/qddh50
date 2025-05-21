@@ -741,7 +741,7 @@ bool Encoder::update() {
     vel_estimate_ = vel_estimate_counts_ * cpr_inverse_;
     q_vel_estimate_ = (int32_t)(*vel_estimate_.present()*VEL_TO_ADC_RATIO);
     gear_vel_estimate_rad_ = (*vel_estimate_.present()) * 2.0f * M_PI*axis_->gear_ratio_inverse_;
-    gear_vel_estimate_rad_pu_q11_ = gear_vel_estimate_rad_ * 2048 * axis_->speed_base_inverse_;
+    gear_vel_estimate_rad_pu_q11_ = gear_vel_estimate_rad_ * axis_->speed_coeff_motor2encos;
 
     gear_vel_estimate_ = gear_vel_estimate_counts_ * GearboxOutputEncoder_cpr_inverse_;
 

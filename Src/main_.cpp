@@ -75,6 +75,7 @@ void vApplicationStackOverflowHook(xTaskHandle *pxTask, signed portCHAR *pcTaskN
         safety_critical_disarm_motor_pwm(axis.motor_);
 
         safety_critical_disarm_brake_resistor();
+        system_stats_.error_code |= ERROR_STACK_OVERFLOW;
     for (;;); // TODO: safe action
 }
 void vApplicationIdleHook(void) {
@@ -88,11 +89,11 @@ void vApplicationIdleHook(void) {
         system_stats_.min_stack_space_can_thread = uxTaskGetStackHighWaterMark(odCAN.thread_id_);
 
         // Actual usage, in bytes, so we don't have to math
-        system_stats_.stack_usage_mediumFrequencyHandle = mediumFrequencyHandle_stack_size- system_stats_.min_stack_space_mediumFrequencyHandle;
-        system_stats_.stack_usage_safetyHandle = 128 - system_stats_.min_stack_space_safetyHandle;
-        system_stats_.stack_usage_uart_thread = 256 - system_stats_.min_stack_space_uart_thread;
-        system_stats_.stack_usage_analog_thread = 128 - system_stats_.min_stack_space_analog_thread;
-        system_stats_.stack_usage_can = 256 - system_stats_.min_stack_space_can_thread;
+        system_stats_.stack_usage_mediumFrequencyHandle = system_stats_.min_stack_space_mediumFrequencyHandle;
+        system_stats_.stack_usage_safetyHandle =  system_stats_.min_stack_space_safetyHandle;
+        system_stats_.stack_usage_uart_thread = system_stats_.min_stack_space_uart_thread;
+        system_stats_.stack_usage_analog_thread = system_stats_.min_stack_space_analog_thread;
+        system_stats_.stack_usage_can = system_stats_.min_stack_space_can_thread;
  
 
     }

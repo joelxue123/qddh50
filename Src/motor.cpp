@@ -644,15 +644,35 @@ void Motor::measure_current_offset(void)
     
     DC_calib_.Q16_phA = 0;
     DC_calib_.Q16_phB = 0;
-    for (size_t i = 0; i < 100; ++i) {
+    for (size_t i = 0; i < 1000; ++i) {
 
         phA_sum_ADCValue += (uint16_t)current_meas_.Q16_phA;
         phB_sum_ADCValue += (uint16_t)current_meas_.Q16_phB;
 
-        osDelay(1);
+        osDelay(0);
     }
-    DC_calib_.Q16_phA =   phA_sum_ADCValue / 100;
-    DC_calib_.Q16_phB =   phB_sum_ADCValue / 100;
+    DC_calib_.Q16_phA =   phA_sum_ADCValue / 1000;
+    DC_calib_.Q16_phB =   phB_sum_ADCValue / 1000;
+
+
+    const int32_t EXPECTED_CENTER = 32768;  // ADC中点
+    const int32_t ALLOWED_DEVIATION = 1500; // 允许偏差
+    
+    bool in_range = true;
+    // 检查是否在合理范围内
+    if (std::abs(DC_calib_.Q16_phA - EXPECTED_CENTER) > ALLOWED_DEVIATION ||
+        std::abs(DC_calib_.Q16_phB - EXPECTED_CENTER) > ALLOWED_DEVIATION)
+    {
+        set_error(ERROR_ADC_FAILED);
+    }
+
+    // 检查两相平衡性
+    if(std::abs((int32_t)DC_calib_.Q16_phA - (int32_t)DC_calib_.Q16_phB) > ALLOWED_DEVIATION)
+    {
+        set_error(ERROR_ADC_FAILED);
+        return;
+    }
+
 }
 
 bool Motor::run_calibration() {

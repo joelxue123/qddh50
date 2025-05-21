@@ -248,6 +248,13 @@ void Error_Handler(void);
 extern float current_meas_period;
 
 
+
+typedef enum {
+  SYSTEM_ERROR_NONE = 0,
+  ERROR_STACK_OVERFLOW = (1 << 0),
+
+} SystemError_t;
+
 typedef struct {
   bool fully_booted;
   uint16_t uptime; // [ms]
@@ -268,6 +275,8 @@ typedef struct {
    uint32_t  msp_start;
    uint32_t  msp_lowest;
   volatile uint16_t  msp_used;
+
+  uint32_t  error_code;
 
 
 } SystemStats_t;

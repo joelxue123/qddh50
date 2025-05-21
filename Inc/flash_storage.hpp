@@ -14,7 +14,6 @@
 
 // Flash configuration
 #define FLASH_CONFIG_START_ADDR   (0x0801e000)  // Use last 2KB page
-#define FLASH_PAGE_SIZE          (0x800)        // 2KB per page
 #define FLASH_CONFIG_VERSION     (0x01)         // Initial version
 #define FLASH_CONFIG_MAGIC      (0xCAFE0001)   // Magic number for validation
 

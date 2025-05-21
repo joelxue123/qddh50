@@ -159,21 +159,22 @@ void MX_FREERTOS_Init(void) {
   osSemaphoreWait(sem_can, 0);
 
 
-  start_uart_server();
-  start_analog_thread() ;
- 
-
-  
-  VESC_UART_Init();
-  // Load persistent configuration (or defaults)
-
-
   if(Flash_Init())
   {
     Flash_LoadConfig();
   }
 
+
+  VESC_UART_Init();
+  // Load persistent configuration (or defaults)
+
+
+
+
   odrive_main();
+  start_uart_server();
+  start_analog_thread() ;
+
 
   //odrive_main();
   /* USER CODE END RTOS_SEMAPHORES */

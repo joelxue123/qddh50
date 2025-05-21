@@ -102,6 +102,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     float phase = *phase_;
     float phase_vel = *phase_vel_;
     float vbus_voltage = *vbus_voltage_measured_;
+    float max_bemf_ratio = 0.8f;     // 最大允许反电动势占母线电压的比例
+
 
     std::optional<float2D> Idq;
 
@@ -161,6 +163,16 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             dec_vq += Iq_measured_ * motor_->config_.phase_resistance;
             dec_bemf_ = phase_vel * pm_flux_linkage;
         
+            // 检查反电动势是否过大
+            float max_bemf = vbus_voltage * max_bemf_ratio;
+            if (std::abs(dec_bemf_) > max_bemf) {
+                
+                // 触发速度限制警告
+                motor_->set_error(ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF);
+                return ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF;
+            }
+
+
             Vd = dec_vd;
             Vq = dec_vq + dec_bemf_;
         }
