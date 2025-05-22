@@ -282,9 +282,11 @@ bool Encoder::run_offset_calibration() {
     if (shadow_count_ > init_enc_val + 8) {
         // motor same dir as encoder
         config_.direction = 1;
+        axis_->motor_.config_.direction = 1;
     } else if (shadow_count_ < init_enc_val - 8) {
         // motor opposite dir as encoder
         config_.direction = -1;
+        axis_->motor_.config_.direction = -1;
     } else {
         // Encoder response error
         set_error(ERROR_NO_RESPONSE);

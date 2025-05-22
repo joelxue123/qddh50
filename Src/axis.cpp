@@ -195,12 +195,6 @@ void Axis::clear_errors() {
     axis_state_.erro = ENCOS_ERROR_NONE;
 }
 
-static void run_state_machine_loop_wrapper(const void* ctx) {
-    Axis* axis = reinterpret_cast<Axis*>(const_cast<void*>(ctx));
-    axis->run_state_machine_loop();
-    axis->thread_id_valid_ = false;
-}
-
 
 
 // @brief Unblocks the control loop thread.
