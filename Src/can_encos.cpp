@@ -75,17 +75,12 @@ void encos_ack_type_5(Axis* &axis, int32_t query_info)
 
         case 1:
             {
-                converter.f = static_cast<float>(state.pos);
+                converter.f = static_cast<float>(axis->encoder_.gear_boxpos_rad_);
             }
             break;
             case 2:
             {
-                converter.f = static_cast<float>(state.vel);
-            }
-            break;
-            case 3:
-            {
-                converter.f = static_cast<float>(state.cur);
+                converter.f = static_cast<float>(axis->encoder_.gear_vel_estimate_rad_);
             }
             break;
 
