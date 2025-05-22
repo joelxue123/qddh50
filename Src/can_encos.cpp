@@ -48,10 +48,80 @@ void encos_ack_type_1(Axis* &axis)
     odCAN.write(txmsg);
 }
 
+void encos_ack_type_5(Axis* &axis, int32_t query_info)
+{
+    can_Message_t txmsg;
+    txmsg.id = axis->config_.can_node_id;
+    txmsg.isExt = axis->config_.can_node_id_extended;
+
+
+
+    Axis::axis_state_t state;
+    axis->get_axis_state(&state);
+
+
+    txmsg.buf[0] = state.erro & ((1 << 5) - 1);
+    txmsg.buf[0] |= 5 << 5;
+    txmsg.buf[1] = query_info & 0xFF;
+    txmsg.len = 6;
+
+    // Union for safe float-to-bytes conversion
+    union {
+        float f;
+        uint32_t u;
+    } converter;
+    
+    switch (query_info) {
+
+        case 1:
+            {
+                converter.f = static_cast<float>(state.pos);
+            }
+            break;
+            case 2:
+            {
+                converter.f = static_cast<float>(state.vel);
+            }
+            break;
+            case 3:
+            {
+                converter.f = static_cast<float>(state.cur);
+            }
+            break;
+
+        default:
+            break;
+    }
+
+    // Pack float bytes in big-endian order
+    txmsg.buf[2] = (converter.u >> 24) & 0xFF;
+    txmsg.buf[3] = (converter.u >> 16) & 0xFF;
+    txmsg.buf[4] = (converter.u >> 8) & 0xFF;
+    txmsg.buf[5] = converter.u & 0xFF;
+
+    odCAN.write(txmsg);
+}
+
 void encos_cmd_handle(Axis* axis, can_Message_t& msg)
 {
     if (axis->config_.can_node_id == msg.id) {
     switch (msg.len) {
+        case 2: 
+            {
+                encos_curr_brake_cmd_t *cmd = (encos_curr_brake_cmd_t *)&(msg.buf[0]);
+                switch (cmd->mode) {
+                    case 7:
+                        {
+                            int32_t query_info = msg.buf[1];
+                            encos_ack_type_5(axis, query_info);
+                        }
+                        break;
+                    default:
+                        break;
+                }
+            }
+            break;
+
         case 3:
             {
                 encos_curr_brake_cmd_t *cmd = (encos_curr_brake_cmd_t *)&(msg.buf[0]);
