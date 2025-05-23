@@ -101,67 +101,12 @@ void vApplicationIdleHook(void) {
 }
 
 int odrive_main(void) {
+    axis.setup();
+    encoder.setup();
     start_adc_pwm();
     motor.setup();
     odCAN.start_can_server();
     system_stats_.fully_booted = true;
-    
-    // Start ADC for temperature measurements and user measurements
-   // start_general_purpose_adc();
 
-    return 0;
-
-    // TODO: make dynamically reconfigurable
-#if HW_VERSION_MAJOR == 3 && HW_VERSION_MINOR >= 3
-    if (odrv.config_.enable_uart) {
-        SetGPIO12toUART();
-    }
-#endif
-    //osDelay(100);
-    // Init communications (this requires the axis objects to be constructed)
-    // Start pwm-in compare modules
-    // must happen after communication is initialized
-    pwm_in_init();
-
-    // Set up the CS pins for absolute encoders
-
-    if(axis.encoder_.config_.mode & Encoder::MODE_FLAG_ABS){
-        axis.encoder_.abs_spi_cs_pin_init();
-    }
-
-
-    // Setup motors (DRV8301 SPI transactions here)
-   // for(auto& axis : axes){
-    axis.motor_.setup();
-   // }
-
-    // Setup encoders (Starts encoder SPI transactions)
-
-    axis.encoder_.setup();
-
-
-    // Setup anything remaining in each axis
-    axis.setup();
-
-    // Start PWM and enable adc interrupts/callbacks
-    start_adc_pwm();
-    // This delay serves two purposes:
-    //  - Let the current sense calibration converge (the current
-    //    sense interrupts are firing in background by now)
-    //  - Allow a user to interrupt the code, e.g. by flashing a new code,
-    //    before it does anything crazy
-    // TODO make timing a function of calibration filter tau
-    osDelay(1500);
-
-    // Start state machine threads. Each thread will go through various calibration
-    // procedures and then run the actual controller loops.
-    // TODO: generalize for AXIS_COUNT != 2
-    for (size_t i = 0; i < 1; ++i) {
-        axis.start_thread();
-    }
-
-    start_analog_thread();
-
-    
     return 0;
 }

@@ -80,16 +80,15 @@ Axis::LockinConfig_t Axis::default_sensorless() {
 
 
 int32_t *  Axis::get_pos_src(bool is_gear_position){
-    int32_t * pos_src_ = nullptr;
+
     if(true == is_gear_position )
     {
-        pos_src_ = &encoder_.gearboxpos_rad_pu_q15_;
+        return  &encoder_.gearboxpos_rad_pu_q15_;
     }
     else
     {
-        pos_src_ = &encoder_.pos_estimate_rad_pu_q15_;
+        return  &encoder_.pos_estimate_rad_pu_q15_;
     }
-    return pos_src_;
 }
 void Axis::get_axis_state(axis_state_t* state)
 {
@@ -142,7 +141,6 @@ void Axis::set_axis_current(int16_t current)
 
 // @brief Does Nothing
 void Axis::setup() {
-    bool sensorless_mode = config_.enable_sensorless_mode;
 
     speed_base_inverse_ = 1.0f / config_.speed_base;
     position_base_inverse_ = 1.0f / config_.position_base;
@@ -150,30 +148,20 @@ void Axis::setup() {
 
 
     speed_coeff_motor2encos = 2048.f/config_.speed_base;
-    speed_coeff_encos2motor = 1.0f / speed_coeff_motor2encos;
+    speed_coeff_encos2motor = config_.speed_base / 2048.f;
 
     position_coeff_motor2encos = 32768.f/config_.position_base;
-    position_coeff_encos2motor = 1.0f / position_coeff_motor2encos;
+    position_coeff_encos2motor = config_.position_base / 32768.f;
 
     current_coeff_motor2encos = 2048.0f/config_.current_base;
-    current_coeff_encos2motor = 1.0f / current_coeff_motor2encos;
+    current_coeff_encos2motor = config_.current_base / 2048.0f;
     // Does nothing - Motor and encoder setup called separately.
     axis_state_.erro = 0;
 
-    get_pos_src(true);
+    set_encos_position_src(true);
 
-    if (sensorless_mode) {
-        controller_.pos_estimate_linear_src_.disconnect();
-        controller_.pos_estimate_circular_src_.disconnect();
-        controller_.pos_wrap_src_.disconnect();
-        } else{
-        
-        controller_.pos_estimate_circular_src_.connect_to(&encoder_.pos_circular_);
-        controller_.pos_wrap_src_.connect_to(&controller_.config_.circular_setpoint_range);
-        controller_.pos_estimate_linear_src_.connect_to(&encoder_.pos_estimate_);
-        controller_.vel_estimate_src_.connect_to(&encoder_.gear_vel_estimate_rad_);
-    }
-
+    controller_.pos_estimate_linear_src_.connect_to(&encoder_.gear_boxpos_rad_);
+    controller_.vel_estimate_src_.connect_to(&encoder_.gear_vel_estimate_rad_);
 }
 
 bool Axis::set_offset(void) {

@@ -12,11 +12,7 @@ Encoder::Encoder(const EncoderHardwareConfig_t& hw_config,
         hw_config_(hw_config),
         config_(config)
 {
-    update_pll_gains();
 
-    if (config.pre_calibrated) {
-            is_ready_ = true;
-    }
 }
 
 void Encoder::set_cs_high(void)
@@ -39,6 +35,12 @@ void Encoder::set_cs_low(void)
 void Encoder::setup() {
    // HAL_TIM_Encoder_Start(hw_config_.timer, TIM_CHANNEL_ALL);
    // set_idx_subscribe();
+
+    update_pll_gains();
+
+    if (config_.pre_calibrated) {
+            is_ready_ = true;
+    }
 
     mode_ = config_.mode;
     abs_spi_cs_pin_init();

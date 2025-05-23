@@ -171,6 +171,9 @@ bool Controller::update() {
         
         float kp = (float)config_.kp_pu_q12_ * 0.1220703125f;
         float kd = (float)config_.kd_pu_q9_ * 0.009765625f;
+
+        kp_ = kp;
+        kd_ = kd;
         
         pos_setpoint_ = axis_->position_coeff_encos2motor * pos_setpoint_pu_q15_ ;
         vel_setpoint_ = axis_->speed_coeff_encos2motor * vel_setpoint_pu_q11_ ;
