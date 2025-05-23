@@ -175,14 +175,8 @@ bool Controller::update() {
         pos_setpoint_ = axis_->position_coeff_encos2motor * pos_setpoint_pu_q15_ ;
         vel_setpoint_ = axis_->speed_coeff_encos2motor * vel_setpoint_pu_q11_ ;
         input_torque_ = axis_->current_coeff_encos2motor * input_pos_pu_q11_;
-        if(axis_->config_.gear_vel_used == true)
-        {
-            torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - axis_->encoder_.gear_outside_vel_estimate_rad_);
-        }
-        else
-        {
-            torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - (*vel_estimate));
-        }
+
+        torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - (*vel_estimate));
 
         float vel_gain = config_.vel_gain;
         torque = limitVel(config_.vel_limit, *vel_estimate, vel_gain, torque);

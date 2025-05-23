@@ -146,16 +146,17 @@ void Axis::setup() {
 
     speed_base_inverse_ = 1.0f / config_.speed_base;
     position_base_inverse_ = 1.0f / config_.position_base;
-    gear_ratio_inverse_  = 1/motor_.config_.gear_ratio;
+    gear_ratio_inverse_  = 1.0f/motor_.config_.gear_ratio;
 
 
-    speed_coeff_motor2encos = 2048/config_.speed_base;
-
+    speed_coeff_motor2encos = 2048.f/config_.speed_base;
     speed_coeff_encos2motor = 1.0f / speed_coeff_motor2encos;
-    position_coeff_motor2encos = 32768/config_.position_base;
+
+    position_coeff_motor2encos = 32768.f/config_.position_base;
     position_coeff_encos2motor = 1.0f / position_coeff_motor2encos;
+
     current_coeff_motor2encos = 2048.0f/config_.current_base;
-    current_coeff_encos2motor = (float)(2048.0f/config_.current_base);
+    current_coeff_encos2motor = 1.0f / current_coeff_motor2encos;
     // Does nothing - Motor and encoder setup called separately.
     axis_state_.erro = 0;
 
