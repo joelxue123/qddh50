@@ -32,6 +32,130 @@ void Encoder::set_cs_low(void)
 }
 
 
+/**
+ * @brief Safe SPI read/write function with timeout
+ * @param spi_hardware: SPI peripheral pointer
+ * @param data: 16-bit data to transmit
+ * @return received data or 0xFFFF on error
+ */
+uint16_t SPI_RW(SPI_TypeDef *spi_hardware, uint16_t data) {
+    constexpr uint32_t SPI_TIMEOUT = 1000; // 1ms timeout
+    uint32_t start_time = HAL_GetTick();
+
+    // Wait for TX buffer empty with timeout
+    while (!LL_SPI_IsActiveFlag_TXE(spi_hardware)) {
+        if ((HAL_GetTick() - start_time) > SPI_TIMEOUT) {
+            return 0xFFFF;  // Timeout error
+        }
+    }
+
+    // Transmit data
+    LL_SPI_TransmitData16(spi_hardware, data);
+
+    // Reset timeout for receive
+    start_time = HAL_GetTick();
+
+    // Wait for RX buffer not empty with timeout
+    while (!LL_SPI_IsActiveFlag_RXNE(spi_hardware)) {
+        if ((HAL_GetTick() - start_time) > SPI_TIMEOUT) {
+            return 0xFFFF;  // Timeout error
+        }
+    }
+
+    // Read received data
+    return LL_SPI_ReceiveData16(spi_hardware);
+}
+
+#define MA600_CMD_REG_READ		0XD2   //
+#define MA600_CMD_REG_WRITE		0Xea54	 //
+#define MA600_CMD_STORE_NVM  0Xea55
+#define MA600_CMD_NVM_0  0Xea00
+#define MA600_CMD_NVM_1  0Xea01
+
+
+
+uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
+{
+
+    uint8_t txData[4];
+    uint8_t rxData[4];
+    uint8_t tx_cnt = 0;
+    uint8_t rx_cnt = 0;
+
+    txData[0]=MA600_CMD_REG_READ;
+    txData[1]=address;
+    txData[2]=0x00;
+    txData[3]=0x00;
+    uint8_t registerReadbackValue;
+
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(2);
+    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    vTaskDelay(2);
+
+    int16_t header =   (txData[0] <<8) | txData[1] ;
+    SPI_RW(spi_hardware,header);
+
+
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(2);
+    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    vTaskDelay(2);
+
+    uint16_t ret =  0 ;
+    ret = SPI_RW(spi_hardware,0x0000);
+
+    return ret;
+
+
+
+}
+
+
+uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address, uint8_t value)
+{
+    uint8_t txData[6];
+    uint8_t rxData[6];
+    uint8_t tx_cnt = 0;
+    uint8_t rx_cnt = 0;
+
+    txData[0]=0xea;
+    txData[1]=0x54;
+    txData[2]=address;
+    txData[3]=value;
+    txData[4]=0x00;
+    txData[5]=0x00;
+    uint8_t registerReadbackValue;
+
+
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(2);
+    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    vTaskDelay(2);
+
+    int16_t header =   (txData[0] <<8) | txData[1] ;
+    SPI_RW(spi_hardware,header);
+
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(2);
+    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    vTaskDelay(2);
+
+    int16_t data = (txData[2] <<8) | txData[3] ;
+    SPI_RW(spi_hardware,data);
+
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(2);
+    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    vTaskDelay(2);
+
+    SPI_RW(spi_hardware,0x0000);
+    vTaskDelay(2);
+
+  return registerReadbackValue;
+}
+
+
 void Encoder::setup() {
    // HAL_TIM_Encoder_Start(hw_config_.timer, TIM_CHANNEL_ALL);
    // set_idx_subscribe();
@@ -59,6 +183,12 @@ void Encoder::setup() {
     
     cpr_inverse_ = 1.0f / config_.cpr;
     GearboxOutputEncoder_cpr_inverse_ = 1.0f / config_.GearboxOutputEncoder_cpr;
+
+
+    writeMagAlphaRegister(SPI1,0x02, 190);  // 180 - 200
+    readMagAlphaRegister(SPI1,0X02);
+    writeMagAlphaRegister(SPI1,0x03, 0x02);
+    error_ = ERROR_NONE;
 }
 
 void Encoder::set_error(Error error) {
@@ -611,7 +741,7 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
-            pos_abs_ = config_.cpr - pos_abs_; //取反
+            //pos_abs_ = config_.cpr - pos_abs_; //取反
 
             bool encoder_error_detected = false;
             
@@ -643,7 +773,7 @@ bool Encoder::update() {
 
             rawVal = *(uint32_t *)&GearboxOutputEncoder_spi_dma_rx_[0];
             sencond_pos_abs_ =  (GearboxOutputEncoder_spi_dma_rx_[2]<<16) | (GearboxOutputEncoder_spi_dma_rx_[3]<<8) | (GearboxOutputEncoder_spi_dma_rx_[4]&0xf8) ; 
-            sencond_pos_abs_ >>= 9;
+            sencond_pos_abs_ >>= 8;
             sencond_pos_abs_ = sencond_pos_abs_; //取反
             
             gear_single_turn_abs_ = sencond_pos_abs_;

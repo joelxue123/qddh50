@@ -49,8 +49,8 @@ static const OD_Entry_t OD_List[] = {
     {0x2020, 0, OD_INT32_RW, &axis.encoder_.config_.cpr},
     {0x2021, 0, OD_INT32_RW, &axis.encoder_.config_.offset},
     {0x2022, 0, OD_REAL32_RW, &axis.encoder_.config_.offset_float},
-    {0x2023, 0, OD_INT16_RW, &axis.encoder_.config_.pre_calibrated},
-    {0x2024, 0, OD_INT16_RW, &axis.encoder_.config_.is_high_speed_encode_query_enabled},
+    {0x2023, 0, OD_INT8_RW, &axis.encoder_.config_.pre_calibrated},
+    {0x2024, 0, OD_INT8_RW, &axis.encoder_.config_.is_high_speed_encode_query_enabled},
     
     
     // Sub Encoder Parameters  
@@ -110,9 +110,9 @@ static const OD_Entry_t OD_List[] = {
     
     
     // Status
-    {0x3040, 0, OD_REAL32_RW, (void*)&axis.error_},
-    {0x3041, 0, OD_REAL32_RW, (void*)&axis.motor_.error_},
-    {0x3042, 0, OD_REAL32_RW, (void*)&axis.encoder_.error_},
+    {0x3040, 0, OD_INT32_RW, (void*)&axis.error_},
+    {0x3041, 0, OD_INT32_RW, (void*)&axis.motor_.error_},
+    {0x3042, 0, OD_INT32_RW, (void*)&axis.encoder_.error_},
 
     
     // Current-Torque Linearity Parameters (0x4000-0x4003)
@@ -140,6 +140,9 @@ const OD_Entry_t* OD_FindEntry(uint16_t index, uint8_t subindex) {
     return NULL;
 }
 
+
+
+
 int32_t OD_Read(uint16_t index, uint16_t subindex, uint16_t* length) {
     // Initialize length to 0
     if(length) *length = 0;
@@ -165,10 +168,16 @@ int32_t OD_Read(uint16_t index, uint16_t subindex, uint16_t* length) {
     {
         if(length) *length = 4;
         return ((int32_t*)entry->data)[array_index];
+
     }
-    else {
+    else if((entry->type_access & OD_TYPE_INT16)){
         if(length) *length = 2;
         return ((int16_t*)entry->data)[array_index];
+    }
+    else 
+    {
+        if(length) *length = 1;
+        return ((int8_t*)entry->data)[array_index];
     }
 }
 
@@ -192,8 +201,12 @@ bool OD_Write(uint16_t index, uint16_t subindex, void *value) {
     else if(entry->type_access & OD_TYPE_FLOAT) {
         ((float*)entry->data)[array_index] = *(float*)value;
     }
-    else {
+    else if(entry->type_access & OD_TYPE_INT16) {
         ((int16_t*)entry->data)[array_index] = *(int16_t*)value;
+    }
+    else 
+    {
+        ((int8_t*)entry->data)[array_index] = *(int8_t*)value;
     }
     
     return true;

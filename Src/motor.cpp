@@ -184,8 +184,8 @@ Motor::Motor(const MotorHardwareConfig_t& hw_config,
 void Motor::apply_pwm_timings(uint16_t timings[3], bool tentative) {
 
     (void)tentative;
-    hw_config_.timer->CCR1 = timings[0];
-    hw_config_.timer->CCR2 = timings[1];
+    hw_config_.timer->CCR1 = timings[1];
+    hw_config_.timer->CCR2 = timings[0];
     hw_config_.timer->CCR3 = timings[2];
 
     if (armed_state_ == ARMED_STATE_WAITING_FOR_TIMINGS) {

@@ -5,6 +5,7 @@
 #include <stdbool.h>
 
 // Data type definitions (bits 4-5)
+#define OD_TYPE_INT8     0x08    // int8_t type
 #define OD_TYPE_INT16    0x10    // int16_t type
 #define OD_TYPE_INT32    0x20    // int32_t type
 #define OD_TYPE_FLOAT    0x40    // float type
@@ -21,6 +22,11 @@
 
 
 // Combined type and access
+
+// Combined type and access
+#define OD_INT8_RO       (OD_TYPE_INT8  | OD_ACCESS_RO)
+#define OD_INT8_WO       (OD_TYPE_INT8  | OD_ACCESS_WO) 
+#define OD_INT8_RW       (OD_TYPE_INT8  | OD_ACCESS_RW)
 #define OD_INT16_RO      (OD_TYPE_INT16 | OD_ACCESS_RO)
 #define OD_INT16_WO      (OD_TYPE_INT16 | OD_ACCESS_WO)
 #define OD_INT16_RW      (OD_TYPE_INT16 | OD_ACCESS_RW)

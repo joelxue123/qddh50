@@ -150,7 +150,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
             // Read parameter and send response
 						length =0;
             value = OD_Read(index, sub_index,&length);
-            UART_PushFrame_(length, FRAME_CMD_SDO_READ, index,sub_index, (uint8_t*)&value);
+			            UART_PushFrame_(length, FRAME_CMD_SDO_READ, index,sub_index, (uint8_t*)&value);
             break;
 
         case FRAME_CMD_SDO_WRITE:
@@ -247,8 +247,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 		{
 	
 			// 获取当前状态
-			int16_t target_pos =  axis.controller_.pos_setpoint_ * 1000;
-			int16_t current_pos = *(axis.pos_src_);
+			int16_t target_pos =  axis.encoder_.pos_abs_;
+			int16_t current_pos = axis.encoder_.sencond_pos_abs_   ;//*(axis.pos_src_);
 			int16_t target_vel =  static_cast <int16_t>(axis.controller_.vel_setpoint_ * 1000);
 			int16_t current_vel = axis.encoder_.gear_vel_estimate_rad_pu_q11_ ;
 			int16_t target_cur = axis.controller_.input_torque_*1000;

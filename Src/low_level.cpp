@@ -541,8 +541,8 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.check_for_current_saturation(adc1_raw);
     axis.motor_.check_for_current_saturation(adc2_raw);
 
-    axis.motor_.current_meas_.Q16_phA = adc1_raw  - axis.motor_.DC_calib_.Q16_phA;
-    axis.motor_.current_meas_.Q16_phB = adc2_raw - axis.motor_.DC_calib_.Q16_phB ;
+    axis.motor_.current_meas_.Q16_phB = adc1_raw  - axis.motor_.DC_calib_.Q16_phB;
+    axis.motor_.current_meas_.Q16_phA = adc2_raw - axis.motor_.DC_calib_.Q16_phA ;
     axis.motor_.current_meas_.Q16_phC = (0 - axis.motor_.current_meas_.Q16_phA - axis.motor_.current_meas_.Q16_phB);
 
     axis.motor_.current_meas_.phA= axis.motor_.current_meas_.Q16_phA*CURRENT_SCALE_FACTOR;
