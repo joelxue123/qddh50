@@ -104,7 +104,7 @@ public:
     float input_pos_ = 0.0f;     // [turns]
     float input_vel_ = 0.0f;     // [turn/s]
     float input_torque_ = 0.0f;  // [Nm]
-    int32_t input_pos_pu_q11_ = 0;
+    int16_t input_pos_pu_q11_ = 0;
     float input_filter_kp_ = 0.0f;
     float input_filter_ki_ = 0.0f;
 

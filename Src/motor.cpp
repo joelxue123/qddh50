@@ -1029,7 +1029,7 @@ void Motor::update(uint32_t timestamp) {
 
     if( using_old_torque_constant_ ==  true)
     {
-        current_setpoint = torque_setpoint / (config_.torque_constant );
+        current_setpoint = torque_setpoint ;
     }
     else
     {

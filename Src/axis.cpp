@@ -133,7 +133,7 @@ void Axis::set_axis_current(int16_t current)
     motor_.using_old_torque_constant_ = true;
     controller_.config_.kp_pu_q12_ = 0;
     controller_.config_.kd_pu_q9_ = 0;
-    controller_.input_torque_ = current * motor_.config_.torque_constant * 0.01f;
+    controller_.input_pos_pu_q11_ = current;
 
 }
 
@@ -454,7 +454,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     open_loop_controller_.max_phase_vel_ramp_ = lockin_config.accel;
     open_loop_controller_.target_current_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL ? lockin_config.current : 0.0f;
     open_loop_controller_.target_voltage_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL ? 0.0f : lockin_config.current;
-    open_loop_controller_.target_vel_ = lockin_config.vel;
+    open_loop_controller_.target_vel_ = 0;
     open_loop_controller_.total_distance_ = 0.0f;
 
     motor_.current_control_.enable_current_control_src_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL;
@@ -474,6 +474,21 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool subscribed_to_idx_once = false;
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
+
+
+    for (size_t i = 0; i < (size_t)( 500); ++i) {
+        if (!motor_.is_armed_) {
+            return false; // TODO: return "disarmed" error code
+        }
+        if (requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+            motor_.disarm();
+            return false; // TODO: return "aborted" error code
+        }
+        osDelay(1);
+    }
+    init_gear_pos_  = encoder_.sencond_pos_abs_;
+    open_loop_controller_.target_vel_ = lockin_config.vel;
+
 
     while ((requested_state_ == AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
         bool reached_target_vel = std::abs(open_loop_controller_.phase_vel_.any().value_or(0.0f) - lockin_config.vel) <= std::numeric_limits<float>::epsilon();

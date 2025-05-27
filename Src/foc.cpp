@@ -154,14 +154,20 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         if(motor_->config_.R_wL_FF_enable == true)
         {
-            float dec_vd=0, dec_vq=0,pm_flux_linkage=0;
+            float pm_flux_linkage=0;
+            dec_vd_ = 0;
+            dec_vq_  =0;
+
             pm_flux_linkage =  0.6f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
-            dec_vd  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
-            dec_vd += motor_->config_.phase_resistance * Id_measured_;
+            dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
+            dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
         
-            dec_vq = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
-            dec_vq += Iq_measured_ * motor_->config_.phase_resistance;
+            dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
+            dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
+
+
             dec_bemf_ = phase_vel * pm_flux_linkage;
+            dec_vq_ += dec_bemf_;
         
             // 检查反电动势是否过大
             float max_bemf = vbus_voltage * max_bemf_ratio;
@@ -173,8 +179,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             }
 
 
-            Vd = dec_vd;
-            Vq = dec_vq + dec_bemf_;
+            Vd = dec_vd_;
+            Vq = dec_vq_ ;
         }
 
         auto [p_gain, i_gain] = *pi_gains_;
@@ -212,6 +218,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_q = V_to_mod * Vq;
     }
 
+    final_v_q_  = mod_q * mod_to_V;
+    final_v_d_  = mod_d * mod_to_V;
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;

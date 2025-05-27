@@ -61,8 +61,8 @@ static const OD_Entry_t OD_List[] = {
 
     
     // PID Parameters
-    {0x2030, 0, OD_REAL32_RW, &axis.controller_.config_.kp_pu_q12_},
-    {0x2031, 0, OD_REAL32_RW, &axis.controller_.config_.kd_pu_q9_},
+    {0x2030, 0, OD_INT16_RW, &axis.controller_.config_.kp_pu_q12_},
+    {0x2031, 0, OD_INT16_RW, &axis.controller_.config_.kd_pu_q9_},
     {0x2032, 0, OD_REAL32_RW, &axis.controller_.config_.pos_gain},
     {0x2033, 0, OD_REAL32_RW, &axis.controller_.config_.vel_gain},
     {0x2034, 0, OD_REAL32_RW, &axis.controller_.config_.vel_integrator_gain},
@@ -94,10 +94,12 @@ static const OD_Entry_t OD_List[] = {
     {0x3014, 0, OD_REAL32_RW, (void*)&axis.controller_.input_vel_},
     {0x3015, 0, OD_REAL32_RW, (void*)&axis.encoder_.vel_estimate_},
     {0x3016, 0, OD_REAL32_RW, (void*)&axis.encoder_.gear_vel_estimate_},
+    {0x3017, 0, OD_INT16_RW, (void*)&axis.controller_.vel_setpoint_pu_q11_},
 
 
     // current Related
     {0x3020, 0, OD_REAL32_RW, (void*)&axis.controller_.input_torque_},
+    {0x3021, 0, OD_INT16_RW, (void*)&axis.controller_.input_pos_pu_q11_},
     {0x3022, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_Idq_setpoint_[0]},
     {0x3023, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_Idq_setpoint_[1]},
     {0x3024, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_iq_measured_},

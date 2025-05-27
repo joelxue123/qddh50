@@ -83,6 +83,8 @@ public:
     float power_ = 0.0f; // [W] dot product of Vdq and Idq
 
     float dec_bemf_ = 0;
+    float dec_vq_ = 0;
+    float dec_vd_ = 0;
     Motor *motor_ = nullptr;
 
 };

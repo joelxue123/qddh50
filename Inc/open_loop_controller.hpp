@@ -29,6 +29,8 @@ public:
     OutputPort<float> phase_ = 0.0f;
     OutputPort<float> phase_vel_ = 0.0f;
     OutputPort<float> total_distance_ = 0.0f;
+    float total_distance_wrapped_ = 0.0f; // [turns]
+    float last_total_distance_wrapped_ = 0.0f; // [turns]
 };
 
 #endif // __OPEN_LOOP_CONTROLLER_HPP

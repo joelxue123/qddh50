@@ -291,6 +291,8 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     OnboardThermistorCurrentLimiter& fet_thermistor_;
     OffboardThermistorCurrentLimiter& motor_thermistor_;
     Motor& motor_;
+
+    int16_t init_gear_pos_ = 0;
   
 
     TaskTimes task_times_;
@@ -321,7 +323,7 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     axis_state_t axis_state_;
     Homing_t homing_;
     uint32_t last_heartbeat_ = 0;
-    float gear_ratio_inverse_ = 1.0f/16.f;
+    float gear_ratio_inverse_ = 1.0f/25.f;
     float position_base_inverse_ = 1/12.5f;
     float speed_base_inverse_ = 18.0f;
     float current_base_inverse_ = 120.0f;  
