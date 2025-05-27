@@ -96,7 +96,7 @@ public:
     float pos_setpoint_ = 0.0f; // [turns]
     int32_t pos_setpoint_pu_q15_ =0;
     float vel_setpoint_ = 0.0f; // [turn/s]
-    int32_t vel_setpoint_pu_q11_ = 0;
+    int16_t vel_setpoint_pu_q11_ = 0;
     // float vel_setpoint = 800.0f; <sensorless example>
     float vel_integrator_torque_ = 0.0f;    // [Nm]
     float torque_setpoint_ = 0.0f;  // [Nm]
