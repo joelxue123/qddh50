@@ -343,6 +343,10 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     volatile bool is_current_meas_update_ = false;
     uint32_t set_torque_raw_data_ = 0;
 
+    bool reset_zero_pos_ = false;
+
+    
+
     bool is_gear_position_used_ = true;
     int32_t * pos_src_ = nullptr;
 

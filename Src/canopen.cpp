@@ -56,7 +56,9 @@ static const OD_Entry_t OD_List[] = {
     // Sub Encoder Parameters  
     {0x2026, 0, OD_INT32_RW, &axis.encoder_.config_.GearboxOutputEncoder_cpr},
     {0x2027, 0, OD_INT32_RW, &axis.encoder_.config_.Gearoffset},
-    {0x2028, 0, OD_INT16_RW, &axis.is_gear_position_used_},
+    {0x2028, 0, OD_INT8_RW, &axis.is_gear_position_used_},
+    {0x2029,0, OD_INT8_RW, &axis.reset_zero_pos_},
+
 
 
     
@@ -76,7 +78,7 @@ static const OD_Entry_t OD_List[] = {
     {0x2043, 0, OD_REAL32_RW, &axis.fet_thermistor_.config_.temp_limit_upper},
   
     // can parameter
-    {0x2050, 0, OD_INT16_RW, &axis.config_.enable_watchdog},
+    {0x2050, 0, OD_INT8_RW, &axis.config_.enable_watchdog},
 
 
     // Runtime Parameters (0x3000-0x3FFF)
@@ -259,6 +261,16 @@ void canopen_cmd_process( int16_t index, int16_t sub_index, void* value)
     case 0x2028:
         axis.is_gear_position_used_ = data;
         axis.set_encos_position_src(axis.is_gear_position_used_);
+        /* code */
+        break;
+    case 0x2029:
+        {
+            if(true ==  axis.reset_zero_pos_)
+            {
+                axis.reset_zero_pos_ = false;
+                axis.set_offset();
+            }
+        }
         /* code */
         break;
     

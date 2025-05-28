@@ -116,9 +116,9 @@ void Axis::set_axis_pvt_parm(axis_pvt_parm_t *axis_pvt_parm)
 
     motor_.using_old_torque_constant_ = false;
 
-    controller_.config_.kp_pu_q12_ = ((float)axis_pvt_parm->kp);   //500/4096
+    controller_.config_.kp_pu_q12_ = axis_pvt_parm->kp;   //500/4096
 
-    controller_.config_.kd_pu_q9_ = ((float)axis_pvt_parm->kd) ;      // 5/512
+    controller_.config_.kd_pu_q9_ = axis_pvt_parm->kd ;      // 5/512
     
     controller_.pos_setpoint_pu_q15_ = (axis_pvt_parm->pos_setpoint - 32768);  //12.5/ 32768
     controller_.vel_setpoint_pu_q11_ = (axis_pvt_parm->vel_setpoint - 2048);   // 18/ 2048
@@ -168,6 +168,7 @@ bool Axis::set_offset(void) {
     if(current_state_ != AXIS_STATE_IDLE)
         return false;
     encoder_.config_.Gearoffset = encoder_.gear_single_turn_abs_;
+    encoder_.GearboxOutputEncoder_count_in_cpr_ = 0;
     encoder_ . GearboxOutputEncoder_turns_ =0;
     encoder_.first_init_ = true;
     config_.offset = 0; //TODO: 将当前位置设置为零点

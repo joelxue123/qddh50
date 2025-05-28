@@ -160,6 +160,10 @@ void UART_ParseFrame_(uint8_t* pdata) {
 									value = (pdata[6+1] << 8) | pdata[6];
 						else if(length == 4)
 									value = (pdata[6 + 3] << 24) | (pdata[6 + 2] << 16) | (pdata[6 + 1] << 8) | pdata[6];
+						else if(length  == 1)
+						{
+							value = pdata[6];
+						}
                                     
 						if(OD_Write(index, sub_index,(void*)&value) ==true)
 						{
@@ -249,7 +253,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			// 获取当前状态
 			
 			int16_t target_pos  =  axis.motor_.current_control_.final_v_d_ *1000;
-			int16_t current_pos =  axis.encoder_.sencond_pos_abs_;
+			int16_t current_pos =  *axis.pos_src_;
 			int16_t target_vel =  static_cast <int16_t>(axis.controller_.vel_setpoint_ * 1000);
 			int16_t current_vel = axis.encoder_.gear_vel_estimate_rad_pu_q11_ ;
 			int16_t target_cur = axis.controller_.input_torque_* CURRENT_TO_ADC_RATIO;
