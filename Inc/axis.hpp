@@ -114,7 +114,7 @@ public:
         uint16_t can_node_id = 1; // Both axes will have the same id to start
         bool can_node_id_extended = false;
         uint32_t can_heartbeat_rate_ms = 100;
-        uint32_t offset;       
+        uint32_t motor_offset;       
         
         uint32_t ext_cfg[PARAM_LEN];
         float position_base = 12.5f;
@@ -345,7 +345,7 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
 
     bool reset_zero_pos_ = false;
 
-    
+
 
     bool is_gear_position_used_ = true;
     int32_t * pos_src_ = nullptr;

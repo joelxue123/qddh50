@@ -18,6 +18,8 @@ public:
     static constexpr uint32_t MODE_FLAG_485_ABS = 0x200;
     static constexpr int32_t HALF_CPR =  (1<<16) / 2;
 
+    #define CPR_PER_GEAR_SECTOR (65536/25)   
+
     struct Config_t {
         Mode mode = MODE_SPI_ABS_RLS;
         bool use_index = false;
@@ -34,7 +36,7 @@ public:
         bool enable_phase_interpolation = true; // Use velocity to interpolate inside the count state
         float calib_range = 0.002f; // Accuracy required to pass encoder cpr check
         float calib_scan_distance = 16.0f * M_PI; // rad electrical
-        float calib_scan_omega = 4.0f * M_PI; // rad/s electrical
+        float calib_scan_omega = 1.0f * M_PI; // rad/s electrical
         float bandwidth = 4000.0f;
         bool ignore_illegal_hall_state = false; // dont error on bad states like 000 or 111
 
@@ -183,6 +185,12 @@ public:
     int32_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
+
+    uint16_t sector_ = 0;
+    uint16_t motor_pos_in_sector_ = 0;
+    uint16_t hybrid_position_ = 0;
+
+
 
     OutputPort<float> pos_estimate_ = 0.0f; // [turn]
     OutputPort<float> vel_estimate_ = 0.0f; // [turn/s]

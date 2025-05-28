@@ -33,6 +33,12 @@ void OpenLoopController::update(uint32_t timestamp) {
     phase_vel_ = phase_vel;
     phase_ = wrap_pm_pi(phase + phase_vel * dt);
     total_distance_ = total_distance_.previous().value_or(0.0f) + phase_vel * dt;
+
+
+
+
+
+    
     total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 250.f );
 
     // if((last_total_distance_wrapped_ - total_distance_wrapped_) > 3.0f )

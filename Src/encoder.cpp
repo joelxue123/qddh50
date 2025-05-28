@@ -388,6 +388,8 @@ bool Encoder::run_offset_calibration() {
         osDelay(1);
     }
 
+    config_.calib_scan_omega = 2.0f * M_PI;
+    config_.calib_scan_distance = 20.0f * M_PI; // rad electrical
 
     int32_t init_enc_val = shadow_count_;
     uint32_t num_steps = 0;
@@ -777,7 +779,7 @@ bool Encoder::update() {
             sencond_pos_abs_ >>= 8;
             sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反
 
-            sencond_pos_abs_ = apply_calibration(sencond_pos_abs_);
+            //sencond_pos_abs_ = apply_calibration(sencond_pos_abs_);
             
             gear_single_turn_abs_ = sencond_pos_abs_;
 
@@ -812,8 +814,38 @@ bool Encoder::update() {
                 GearboxOutputEncoder_turns_ = 0;
             }
 
+                      
+            sector_ = gear_single_turn_abs_by_user_ / CPR_PER_GEAR_SECTOR;
+
+            // 计算电机在当前分区内的位置
+            uint16_t motor_pos_corrected = pos_abs_  - axis_->config_.motor_offset;
+
+            // 方法1: 基于电机绝对位置计算分区内位置
+            motor_pos_in_sector_ = motor_pos_corrected /25;
+            hybrid_position_ = sector_ *  CPR_PER_GEAR_SECTOR  + motor_pos_in_sector_;
+
+            
+            while(1)
+            {
+
+                int16_t  pos_error = hybrid_position_ - gear_single_turn_abs_by_user_;
+
+                if (pos_error > CPR_PER_GEAR_SECTOR/2) {
+                    hybrid_position_ -= CPR_PER_GEAR_SECTOR;
+                    pos_error -= CPR_PER_GEAR_SECTOR;
+                } else if (pos_error < -CPR_PER_GEAR_SECTOR/2) {
+                    hybrid_position_ += CPR_PER_GEAR_SECTOR;
+                }
+                else
+                {break;}
+            }
+            
+
             GearboxOutputEncoder_counts = GearboxOutputEncoder_turns_*2*HALF_CPR+ gear_single_turn_abs_by_user_;
             gearboxpos_ = GearboxOutputEncoder_counts * GearboxOutputEncoder_cpr_inverse_;
+
+        
+
             gear_boxpos_rad_ = gearboxpos_ * 2 * PI;
             gearboxpos_rad_pu_q15_ = (int32_t)(gear_boxpos_rad_ * axis_->position_coeff_motor2encos);
             
