@@ -252,8 +252,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 	
 			// 获取当前状态
 			
-			int16_t target_pos  =  axis.encoder_.motor_pos_in_sector_;
-			int16_t current_pos =  axis.encoder_.hybrid_position_;
+			int16_t target_pos  =  axis.encoder_.pos_abs_;
+			int16_t current_pos =  *axis.pos_src_;
 			int16_t target_vel =  axis.encoder_.sector_;
 			int16_t current_vel = axis.encoder_.gear_vel_estimate_rad_pu_q11_ ;
 			int16_t target_cur = axis.controller_.input_torque_* CURRENT_TO_ADC_RATIO;

@@ -229,6 +229,11 @@ void Error_Handler(void);
 #define M0_CH_GPIO_Port GPIOA
 
 
+#define LED_PORT GPIOC 
+#define LED_PIN_G LL_GPIO_PIN_13 
+#define LED_PIN_R LL_GPIO_PIN_14
+#define LED_PIN_B LL_GPIO_PIN_15
+
 
 /* SPI1 DMA Channels */
 #define SPI1_DMA_TX_Channel LL_DMA_CHANNEL_3

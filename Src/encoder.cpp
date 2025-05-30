@@ -791,14 +791,50 @@ bool Encoder::update() {
                 gear_single_turn_abs_by_user_ += 2 * HALF_CPR;
             }
 
+
+
+
+
+                      
+            sector_ = (gear_single_turn_abs_by_user_ * 256) / CPR_PER_GEAR_SECTOR;
+
+            // 计算电机在当前分区内的位置
+            uint16_t motor_pos_corrected = pos_abs_  - axis_->config_.motor_offset;
+
+            // 方法1: 基于电机绝对位置计算分区内位置
+            motor_pos_in_sector_ = motor_pos_corrected /25;
+            hybrid_position_ = sector_ *  CPR_PER_GEAR_SECTOR / 256  + motor_pos_in_sector_;
+
+            
+            while(1)
+            {
+                int32_t pos_error = hybrid_position_ - gear_single_turn_abs_by_user_;
+
+                // 每个 sector 的宽度
+                int32_t sector_size = CPR_PER_GEAR_SECTOR / 256;
+                int32_t sector_size_half = sector_size / 2;
+
+                if (pos_error > sector_size_half) {
+                    sector_ -= 1;
+                    hybrid_position_ = sector_ * sector_size + motor_pos_in_sector_;
+                } else if (pos_error < -sector_size_half) {
+                    sector_ += 1;
+                    hybrid_position_ = sector_ * sector_size + motor_pos_in_sector_;
+                } else {
+                    break;
+                }
+            }
+            
+            uint16_t gear_single_turn_abs_after_calibration = hybrid_position_;
+            
             if(first_init_ == true)
             {
-                GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_by_user_;
+                GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_after_calibration;
                 first_init_ = false;
             }
 
-            gear_delta_enc =  gear_single_turn_abs_by_user_ - GearboxOutputEncoder_count_in_cpr_; //LATCH
-            GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_by_user_;
+            gear_delta_enc =  gear_single_turn_abs_after_calibration - GearboxOutputEncoder_count_in_cpr_; //LATCH
+            GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_after_calibration;
             if (gear_delta_enc > HALF_CPR) {
                 GearboxOutputEncoder_turns_ -=  1;
             }
@@ -809,39 +845,13 @@ bool Encoder::update() {
             {}
 
                           
-            if( (GearboxOutputEncoder_turns_ > 1) || (GearboxOutputEncoder_turns_ < -1) )
+            if( (GearboxOutputEncoder_turns_ > 2) || (GearboxOutputEncoder_turns_ < -2) )
             {
                 GearboxOutputEncoder_turns_ = 0;
             }
 
-                      
-            sector_ = gear_single_turn_abs_by_user_ / CPR_PER_GEAR_SECTOR;
 
-            // 计算电机在当前分区内的位置
-            uint16_t motor_pos_corrected = pos_abs_  - axis_->config_.motor_offset;
-
-            // 方法1: 基于电机绝对位置计算分区内位置
-            motor_pos_in_sector_ = motor_pos_corrected /25;
-            hybrid_position_ = sector_ *  CPR_PER_GEAR_SECTOR  + motor_pos_in_sector_;
-
-            
-            while(1)
-            {
-
-                int16_t  pos_error = hybrid_position_ - gear_single_turn_abs_by_user_;
-
-                if (pos_error > CPR_PER_GEAR_SECTOR/2) {
-                    hybrid_position_ -= CPR_PER_GEAR_SECTOR;
-                    pos_error -= CPR_PER_GEAR_SECTOR;
-                } else if (pos_error < -CPR_PER_GEAR_SECTOR/2) {
-                    hybrid_position_ += CPR_PER_GEAR_SECTOR;
-                }
-                else
-                {break;}
-            }
-            
-
-            GearboxOutputEncoder_counts = GearboxOutputEncoder_turns_*2*HALF_CPR+ gear_single_turn_abs_by_user_;
+            GearboxOutputEncoder_counts = GearboxOutputEncoder_turns_*2*HALF_CPR+ gear_single_turn_abs_after_calibration;
             gearboxpos_ = GearboxOutputEncoder_counts * GearboxOutputEncoder_cpr_inverse_;
 
         

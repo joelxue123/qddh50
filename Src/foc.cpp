@@ -113,12 +113,16 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         float I_phase = phase + phase_vel * ((float)(int32_t)(i_timestamp_ - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
         float c_I = 0.0f;
         float s_I = 0.0f;
-
         cordic_sin_cos(I_phase, &s_I, &c_I);
+        
+
         Idq = {
             c_I * Ialpha + s_I * Ibeta,
             c_I * Ibeta - s_I * Ialpha
         };
+
+
+        I_measured_report_filter_k_ = 0.4f;
         Id_measured_ += I_measured_report_filter_k_ * (Idq->first - Id_measured_);
         Iq_measured_ += I_measured_report_filter_k_ * (Idq->second - Iq_measured_);
     } else {
@@ -159,11 +163,11 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             dec_vq_  =0;
 
             pm_flux_linkage =  0.6f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
-            dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
-            dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
+            // dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
+            // dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
         
-            dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
-            dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
+            // dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
+            // dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
 
 
             dec_bemf_ = phase_vel * pm_flux_linkage;
@@ -191,8 +195,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Id_setpoint = std::clamp(Id_setpoint, -ilim, ilim);
         Iq_setpoint = std::clamp(Iq_setpoint, -ilim, ilim);
 
-        float Ierr_d = Id_setpoint - Id;
-        float Ierr_q = Iq_setpoint - Iq;
+        float Ierr_d = Id_setpoint - Id_measured_;
+        float Ierr_q = Iq_setpoint - Iq_measured_;
 
         // Apply PI control (V{d,q}_setpoint act as feed-forward terms in this mode)
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
@@ -200,13 +204,14 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 0.80f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
+        float mod_scalefactor = 0.90f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;
             // TODO make decayfactor configurable
-            v_current_control_integral_d_ *= 0.99f;
-            v_current_control_integral_q_ *= 0.99f;
+            v_current_control_integral_d_ *= 0.995f;
+            v_current_control_integral_q_ *= 0.995f;
+
         } else {
             v_current_control_integral_d_ += Ierr_d * (i_gain * current_meas_period);
             v_current_control_integral_q_ += Ierr_q * (i_gain * current_meas_period);
@@ -224,7 +229,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;
     float s_p = 0.0f;
-    cordic_sin_cos(pwm_phase, &s_p, &c_p);
+   cordic_sin_cos(pwm_phase, &s_p, &c_p);
+
+
     float mod_alpha = c_p * mod_d - s_p * mod_q;
     float mod_beta = c_p * mod_q + s_p * mod_d;
 

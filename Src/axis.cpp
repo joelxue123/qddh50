@@ -861,8 +861,8 @@ void Axis::control_loop_cb(uint32_t timestamp)
 bool Axis::bandwidth_test_cb() {
     // Configure current test
     CurrentTestController::Config test_config{
-        .test_amplitude = 2.0f,    // 2A test amplitude
-        .period_cycles = 100       // Switch every 100 cycles
+        .test_amplitude = 4.0f,    // 2A test amplitude
+        .period_cycles = 250       // Switch every 100 cycles
     };
     // Start test
     current_test_controller_.set_config(test_config);

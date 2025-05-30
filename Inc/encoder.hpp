@@ -18,7 +18,7 @@ public:
     static constexpr uint32_t MODE_FLAG_485_ABS = 0x200;
     static constexpr int32_t HALF_CPR =  (1<<16) / 2;
 
-    #define CPR_PER_GEAR_SECTOR (65536/25)   
+    #define CPR_PER_GEAR_SECTOR (256*65536/25)   
 
     struct Config_t {
         Mode mode = MODE_SPI_ABS_RLS;
@@ -186,9 +186,9 @@ public:
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
 
-    uint16_t sector_ = 0;
+    int32_t sector_ = 0;
     uint16_t motor_pos_in_sector_ = 0;
-    uint16_t hybrid_position_ = 0;
+    int32_t hybrid_position_ = 0;
 
 
 

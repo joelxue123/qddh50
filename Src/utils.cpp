@@ -282,13 +282,14 @@ float applyNotchFilter(NotchFilter* filter, float input) {
     return output;
 }
 
-constexpr float INV_2_POW_31 = 1.0f / 2147483648.0f;  // 1/2^31
 
+constexpr float INV_2_POW_15 = 1.0f / 32768.0f;  // 1/2^15
+constexpr float INV_2_POW_16 = 1.0f / 65536.0f;  // 1/2^31
 
 void cordic_sin_cos(float theta,float *sin,float *cos)
 {
  
-    int32_t angle = (int32_t)(theta * 2147483648.0f / M_PI);
+    int32_t angle = (int32_t)( 2147483648.0f / M_PI * theta); // Convert angle to Q1.31 format
     
     // Configure CORDIC for sine/cosine calculation
     LL_CORDIC_Config(CORDIC, 
@@ -308,8 +309,8 @@ void cordic_sin_cos(float theta,float *sin,float *cos)
     int32_t sin_theta = LL_CORDIC_ReadData(CORDIC);  // sine
     
     // Convert Q1.31 to float
-    *cos = (float)cos_theta * INV_2_POW_31;
-    *sin = (float)sin_theta * INV_2_POW_31;
+    *cos = (float)cos_theta *INV_2_POW_15 * INV_2_POW_16  ;
+    *sin = (float)sin_theta *INV_2_POW_15 * INV_2_POW_16;
 
 }
 
