@@ -58,6 +58,8 @@ public:
     std::optional<float> phase_vel_; // [rad/s]
 
 
+    float mod_d;
+    float mod_q;
 
     int16_t q_phase_; // [rad]
     int16_t q_phase_vel_; // [rad/s]

@@ -43,7 +43,7 @@ constexpr float adc_ref_voltage = 3.3f;
 
 // This value is updated by the DC-bus reading ADC.
 // Arbitrary non-zero inital value to avoid division by zero if ADC reading is late
-float vbus_voltage = 12.0f;
+float vbus_voltage = 48.0f;
 float ibus_ = 0.0f; // exposed for monitoring only
 bool brake_resistor_armed = false;
 bool brake_resistor_saturated = false;
@@ -493,14 +493,6 @@ void smooth_filter(uint32_t new_sample, struct filter_st *dc_current) {
     dc_current->sum = sum;
 }
 
-void vbus_sense_adc_cb(ADC_TypeDef *adc, bool injected) {
-    constexpr float voltage_scale = adc_ref_voltage * VBUS_S_DIVIDER_RATIO / adc_full_scale;
-    // Only one conversion in sequence, so only rank1
-    uint32_t ADCValue = LL_ADC_INJ_ReadConversionData12(adc, LL_ADC_INJ_RANK_1);
-    smooth_filter(ADCValue , &vbus_voltage_filter);
-    vbus_voltage = vbus_voltage_filter.filtered_value * voltage_scale;
-}
-
 
 
 void sample_encoder(void ) { 
@@ -526,8 +518,8 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     timestamp_ += TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1 + 1);
     uint32_t timestamp = timestamp_;
 
-
-    vbus_voltage = get_adc_voltage_channel(3) *VBUS_S_DIVIDER_RATIO;
+    float vbus_voltage_raw = get_adc_voltage_channel(3) *VBUS_S_DIVIDER_RATIO;
+    vbus_voltage +=  0.05f * (vbus_voltage_raw - vbus_voltage);
 
     //while(!(ADC2->ISR & ADC_ISR_JEOC));
     //while(!(ADC2->ISR & ADC_ISR_JEOS));
@@ -545,15 +537,12 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.current_meas_.Q16_phA = adc2_raw - axis.motor_.DC_calib_.Q16_phA ;
     axis.motor_.current_meas_.Q16_phC = (0 - axis.motor_.current_meas_.Q16_phA - axis.motor_.current_meas_.Q16_phB);
 
-    axis.motor_.current_meas_.phA= axis.motor_.current_meas_.Q16_phA*CURRENT_SCALE_FACTOR;
-    axis.motor_.current_meas_.phB= axis.motor_.current_meas_.Q16_phB*CURRENT_SCALE_FACTOR;
-    axis.motor_.current_meas_.phC= axis.motor_.current_meas_.Q16_phC*CURRENT_SCALE_FACTOR;
+    axis.motor_.current_meas_.phA= (float)axis.motor_.current_meas_.Q16_phA*CURRENT_SCALE_FACTOR;
+    axis.motor_.current_meas_.phB= (float)axis.motor_.current_meas_.Q16_phB*CURRENT_SCALE_FACTOR;
+    axis.motor_.current_meas_.phC= (float)axis.motor_.current_meas_.Q16_phC*CURRENT_SCALE_FACTOR;
     axis.motor_.timing_log_[1] = TIM1->CNT;
 
  
-
-
-
 
     axis.motor_.current_meas_cb(timestamp);
     axis.motor_.timing_log_[2] = TIM1->CNT;

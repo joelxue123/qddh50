@@ -100,7 +100,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     auto [Vd, Vq] = *Vdq_setpoint_;
     float phase = *phase_;
-    float phase_vel = *phase_vel_;
+    float phase_vel = 0;// *phase_vel_;
     float vbus_voltage = *vbus_voltage_measured_;
     float max_bemf_ratio = 0.8f;     // 最大允许反电动势占母线电压的比例
 
@@ -122,7 +122,6 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         };
 
 
-        I_measured_report_filter_k_ = 0.4f;
         Id_measured_ += I_measured_report_filter_k_ * (Idq->first - Id_measured_);
         Iq_measured_ += I_measured_report_filter_k_ * (Idq->second - Iq_measured_);
     } else {
@@ -139,8 +138,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     float mod_to_V = (2.0f / 3.0f) * vbus_voltage;
     float V_to_mod = 1.0f / mod_to_V;
-    float mod_d;
-    float mod_q;
+
 
     if (enable_current_control_) {
         // Current control mode
@@ -162,7 +160,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             dec_vd_ = 0;
             dec_vq_  =0;
 
-            pm_flux_linkage =  0.6f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
+            pm_flux_linkage =  0.3f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
             // dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
             // dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
         
@@ -204,7 +202,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 0.90f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
+        float mod_scalefactor = 0.80f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;
@@ -217,11 +215,14 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             v_current_control_integral_q_ += Ierr_q * (i_gain * current_meas_period);
         }
 
+
     } else {
         // Voltage control mode
         mod_d = V_to_mod * Vd;
         mod_q = V_to_mod * Vq;
     }
+
+
 
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
@@ -257,7 +258,7 @@ void FieldOrientedController::update(uint32_t timestamp) {
         enable_current_control_ = enable_current_control_src_;
         Idq_setpoint_ = Idq_setpoint_src_.present();
         Vdq_setpoint_ = Vdq_setpoint_src_.present();
-        phase_ = phase_src_.present();
+        phase_ =  phase_src_.present();
         phase_vel_ = phase_vel_src_.present();
 
         q_Idq_setpoint_[0] = Idq_setpoint_->first * CURRENT_TO_ADC_RATIO;
