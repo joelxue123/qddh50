@@ -100,7 +100,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     auto [Vd, Vq] = *Vdq_setpoint_;
     float phase = *phase_;
-    float phase_vel = 0;// *phase_vel_;
+    float phase_vel = *phase_vel_;
     float vbus_voltage = *vbus_voltage_measured_;
     float max_bemf_ratio = 0.8f;     // 最大允许反电动势占母线电压的比例
 
@@ -110,7 +110,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     // Park transform
     if (Ialpha_beta_measured_.has_value()) {
         auto [Ialpha, Ibeta] = *Ialpha_beta_measured_;
-        float I_phase = phase + phase_vel * ((float)(int32_t)(i_timestamp_ - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
+        float I_phase = phase +  phase_vel * ((float)(int32_t)(i_timestamp_ - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
         float c_I = 0.0f;
         float s_I = 0.0f;
         cordic_sin_cos(I_phase, &s_I, &c_I);
@@ -160,7 +160,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             dec_vd_ = 0;
             dec_vq_  =0;
 
-            pm_flux_linkage =  0.3f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
+            pm_flux_linkage =  0.44f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
             // dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
             // dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
         

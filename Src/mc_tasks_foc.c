@@ -197,6 +197,7 @@ int32_t  task_run = 0;
 
  void re_start_adc(void)
  {
+   LL_ADC_REG_StartConversion(ADC1);
    LL_ADC_INJ_StartConversion(ADC2);
    LL_ADC_INJ_StartConversion(ADC1);
    

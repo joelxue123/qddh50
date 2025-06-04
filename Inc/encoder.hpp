@@ -169,7 +169,7 @@ public:
     int32_t GearboxOutputEncoder_turns_ = 0;
     float GearboxOutputEncoder_counts = 0;
     int32_t gear_single_turn_abs_=0;
-    int32_t gear_single_turn_abs_by_user_ = 0;
+    int16_t gear_single_turn_abs_by_user_ = 0;
     float interpolation_ = 0.0f;
     OutputPort<float> phase_ = 0.0f;        // [count]
     OutputPort<float> phase_vel_ = 0.0f; // [rad/s]
@@ -246,7 +246,7 @@ public:
     uint8_t abs_485_dma_rx_[7];
 
     bool abs_spi_pos_updated_ = false;
-    bool first_init_ = true;
+    uint32_t first_init_cnt_ =500;
 
     Mode mode_ = MODE_SPI_ABS_RLS;
 

@@ -511,6 +511,7 @@ volatile uint32_t timestamp_ = 0;
 
 void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
 
+    LL_ADC_REG_StartConversion(ADC1);
     axis.motor_.timing_log_[0] = TIM1->CNT;
     
   //  axis.motor_.log_timing(TIMING_LOG_ADC_CB_I);
@@ -518,8 +519,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     timestamp_ += TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1 + 1);
     uint32_t timestamp = timestamp_;
 
-    float vbus_voltage_raw = get_adc_voltage_channel(3) *VBUS_S_DIVIDER_RATIO;
-    vbus_voltage +=  0.05f * (vbus_voltage_raw - vbus_voltage);
+
 
     //while(!(ADC2->ISR & ADC_ISR_JEOC));
     //while(!(ADC2->ISR & ADC_ISR_JEOS));
@@ -542,6 +542,9 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.current_meas_.phC= (float)axis.motor_.current_meas_.Q16_phC*CURRENT_SCALE_FACTOR;
     axis.motor_.timing_log_[1] = TIM1->CNT;
 
+
+    float vbus_voltage_raw = get_adc_voltage_channel(0) *VBUS_S_DIVIDER_RATIO;
+    vbus_voltage +=  0.1f * (vbus_voltage_raw - vbus_voltage);
  
 
     axis.motor_.current_meas_cb(timestamp);

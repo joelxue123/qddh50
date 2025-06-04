@@ -784,22 +784,19 @@ bool Encoder::update() {
             gear_single_turn_abs_ = sencond_pos_abs_;
 
             gear_single_turn_abs_by_user_ = gear_single_turn_abs_ - config_.Gearoffset;
-            while(gear_single_turn_abs_by_user_ > HALF_CPR) {
-                gear_single_turn_abs_by_user_ -= 2 * HALF_CPR;
-            }
-            while(gear_single_turn_abs_by_user_ < -HALF_CPR) {
-                gear_single_turn_abs_by_user_ += 2 * HALF_CPR;
-            }
 
-
-
-
+            // while(gear_single_turn_abs_by_user_ > HALF_CPR) {
+            //     gear_single_turn_abs_by_user_ -= 2 * HALF_CPR;
+            // }
+            // while(gear_single_turn_abs_by_user_ < -HALF_CPR) {
+            //     gear_single_turn_abs_by_user_ += 2 * HALF_CPR;
+            // }
 
                       
             sector_ = (gear_single_turn_abs_by_user_ * 256) / CPR_PER_GEAR_SECTOR;
 
             // 计算电机在当前分区内的位置
-            uint16_t motor_pos_corrected = pos_abs_  - axis_->config_.motor_offset;
+            int16_t motor_pos_corrected = pos_abs_  - axis_->config_.motor_offset;
 
             // 方法1: 基于电机绝对位置计算分区内位置
             motor_pos_in_sector_ = motor_pos_corrected /25;
@@ -825,12 +822,13 @@ bool Encoder::update() {
                 }
             }
             
-            uint16_t gear_single_turn_abs_after_calibration = hybrid_position_;
+            int16_t gear_single_turn_abs_after_calibration = hybrid_position_;
             
-            if(first_init_ == true)
+            if(first_init_cnt_ > 0)
             {
+                first_init_cnt_ --;
                 GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_after_calibration;
-                first_init_ = false;
+                GearboxOutputEncoder_turns_ = 0;
             }
 
             gear_delta_enc =  gear_single_turn_abs_after_calibration - GearboxOutputEncoder_count_in_cpr_; //LATCH
@@ -849,7 +847,7 @@ bool Encoder::update() {
             {
                 GearboxOutputEncoder_turns_ = 0;
             }
-
+            
 
             GearboxOutputEncoder_counts = GearboxOutputEncoder_turns_*2*HALF_CPR+ gear_single_turn_abs_after_calibration;
             gearboxpos_ = GearboxOutputEncoder_counts * GearboxOutputEncoder_cpr_inverse_;

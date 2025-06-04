@@ -51,6 +51,7 @@ static const OD_Entry_t OD_List[] = {
     {0x2022, 0, OD_REAL32_RW, &axis.encoder_.config_.offset_float},
     {0x2023, 0, OD_INT8_RW, &axis.encoder_.config_.pre_calibrated},
     {0x2024, 0, OD_INT8_RW, &axis.encoder_.config_.is_high_speed_encode_query_enabled},
+    {0x2025, 0, OD_REAL32_RW, &axis.encoder_.config_.bandwidth},
     
     
     // Sub Encoder Parameters  

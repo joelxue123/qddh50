@@ -171,7 +171,7 @@ bool Axis::set_offset(void) {
     
     encoder_.GearboxOutputEncoder_count_in_cpr_ = 0;
     encoder_ . GearboxOutputEncoder_turns_ =0;
-    encoder_.first_init_ = true;
+    encoder_.first_init_cnt_ =5;
     config_.motor_offset = encoder_.pos_abs_;
     return true;
 };
