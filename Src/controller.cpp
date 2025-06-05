@@ -186,7 +186,7 @@ bool Controller::update() {
         {
             input_torque_ = axis_->current_coeff_encos2motor * input_pos_pu_q11_;
         }
-        
+
 
         torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_));
 
@@ -203,6 +203,7 @@ bool Controller::update() {
             limited = true;
             torque = -Tlim;
         }
+
         torque_output_ = torque;
         return true;
     }

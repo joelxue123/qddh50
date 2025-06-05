@@ -252,7 +252,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 	
 			// 获取当前状态
 			
-			int16_t target_pos  =  vbus_voltage;
+			int16_t target_pos  =  axis.encoder_.pos_abs_;
 			int16_t current_pos =   *axis.pos_src_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
 			int16_t current_vel = *axis.encoder_.phase_vel_.any(); // 转换为毫秒单位

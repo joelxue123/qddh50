@@ -377,7 +377,7 @@ bool Encoder::run_offset_calibration() {
     axis_->motor_.arm(&axis_->motor_.current_control_);
 
     // go to start position of forward scan for start_lock_duration to get ready to scan
-    for (size_t i = 0; i < (size_t)(start_lock_duration * 1000.0f); ++i) {
+    for (size_t i = 0; i < (size_t)(start_lock_duration * 2000.0f); ++i) {
         if (!axis_->motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }

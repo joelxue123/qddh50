@@ -31,6 +31,7 @@ public:
         MOTOR_TYPE_HIGH_CURRENT          = 0,
         MOTOR_TYPE_GIMBAL                = 2,
         MOTOR_TYPE_ACIM                  = 3,
+        MOTOR_TYPE_INDUCTION             = 0x10000000,
     };
 
     int16_t timing_log_[TIMING_LOG_NUM_SLOTS];
@@ -65,8 +66,8 @@ public:
     // example: current_lim and calibration_current will instead determine the maximum voltage applied to the motor.
     struct Config_t {
         bool pre_calibrated = false; // can be set to true to indicate that all values here are valid
-        int32_t pole_pairs = 10;
-        int32_t gear_ratio = 25;
+        uint16_t pole_pairs = 10;
+        uint16_t gear_ratio = 25;
         float motor_torque_base = 60.0f; // [Nm]
         float calibration_current = 10.0f;    // [A]
         float resistance_calib_max_voltage = 6.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.

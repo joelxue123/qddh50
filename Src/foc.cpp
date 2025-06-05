@@ -230,7 +230,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;
     float s_p = 0.0f;
-   cordic_sin_cos(pwm_phase, &s_p, &c_p);
+    cordic_sin_cos(pwm_phase, &s_p, &c_p);
 
 
     float mod_alpha = c_p * mod_d - s_p * mod_q;
