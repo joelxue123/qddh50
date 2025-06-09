@@ -185,7 +185,7 @@ void Encoder::setup() {
     GearboxOutputEncoder_cpr_inverse_ = 1.0f / config_.GearboxOutputEncoder_cpr;
 
 
-    writeMagAlphaRegister(SPI1,0x02, 190);  // 180 - 200
+    writeMagAlphaRegister(SPI1,0x02, 192);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
     error_ = ERROR_NONE;

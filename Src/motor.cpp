@@ -1033,7 +1033,7 @@ void Motor::update(uint32_t timestamp) {
     }
     else
     {
-        float torque_constant = 0.12f;
+        float torque_constant = 1.0f;
         float torque_setpoint_abs = fabsf(torque_setpoint);
         uint32_t idex = (uint32_t)((torque_setpoint_abs*CALIBRATION_INCREMENT)); 
         const float* torque_constant_array  = torque_setpoint > 0.0f ? L_Slop_Array_P_ : L_Slop_Array_N_;

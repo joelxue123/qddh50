@@ -256,8 +256,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			int16_t current_pos =   *axis.pos_src_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
 			int16_t current_vel = *axis.encoder_.phase_vel_.any(); // 转换为毫秒单位
-			int16_t target_cur =   axis.motor_.current_meas_.phA *1000;
-			int16_t current_cur =   axis.motor_.current_meas_.phB *1000;
+			int16_t target_cur =     axis.motor_.timing_log_[3];
+			int16_t current_cur =    axis.motor_.timing_log_[4];
 			
 		
 			int16_t temp = axis.fet_thermistor_.temperature_;//vbus_voltage;
