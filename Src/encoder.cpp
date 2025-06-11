@@ -78,29 +78,25 @@ uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
 {
 
     uint8_t txData[4];
-    uint8_t rxData[4];
-    uint8_t tx_cnt = 0;
-    uint8_t rx_cnt = 0;
 
     txData[0]=MA600_CMD_REG_READ;
     txData[1]=address;
     txData[2]=0x00;
     txData[3]=0x00;
-    uint8_t registerReadbackValue;
 
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
     LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
 
     int16_t header =   (txData[0] <<8) | txData[1] ;
     SPI_RW(spi_hardware,header);
 
 
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
     LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
 
     uint16_t ret =  0 ;
     ret = SPI_RW(spi_hardware,0x0000);
@@ -115,9 +111,6 @@ uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
 uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address, uint8_t value)
 {
     uint8_t txData[6];
-    uint8_t rxData[6];
-    uint8_t tx_cnt = 0;
-    uint8_t rx_cnt = 0;
 
     txData[0]=0xea;
     txData[1]=0x54;
@@ -125,34 +118,34 @@ uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address, uint8_t
     txData[3]=value;
     txData[4]=0x00;
     txData[5]=0x00;
-    uint8_t registerReadbackValue;
+
 
 
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
     LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
 
     int16_t header =   (txData[0] <<8) | txData[1] ;
     SPI_RW(spi_hardware,header);
 
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
     LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
 
     int16_t data = (txData[2] <<8) | txData[3] ;
     SPI_RW(spi_hardware,data);
 
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
     LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
-    vTaskDelay(2);
+    vTaskDelay(0);
 
     SPI_RW(spi_hardware,0x0000);
-    vTaskDelay(2);
+    vTaskDelay(0);
 
-  return registerReadbackValue;
+  return 0;
 }
 
 
@@ -185,10 +178,20 @@ void Encoder::setup() {
     GearboxOutputEncoder_cpr_inverse_ = 1.0f / config_.GearboxOutputEncoder_cpr;
 
 
-    writeMagAlphaRegister(SPI1,0x02, 192);  // 180 - 200
+    writeMagAlphaRegister(SPI1,0x02, mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
     error_ = ERROR_NONE;
+}
+
+
+void Encoder::update_mt600_reg(uint8_t reg_value)
+{
+    config_.is_high_speed_encode_query_enabled = false;
+    writeMagAlphaRegister(SPI1,0x02, reg_value);  // 180 - 200
+    writeMagAlphaRegister(SPI1,0x03, 0x02);
+    config_.is_high_speed_encode_query_enabled = true;
+
 }
 
 void Encoder::set_error(Error error) {
@@ -350,6 +353,11 @@ bool Encoder::run_offset_calibration() {
         axis_->open_loop_controller_.Vdq_setpoint_ = {0.0f, 0.0f};
         axis_->open_loop_controller_.phase_ = 0.0f;
         axis_->open_loop_controller_.phase_vel_ = 0.0f;
+        axis_->open_loop_controller_.wrapped_enabled_ = false;
+
+        config_.calib_scan_distance = 20.0f * M_PI; // [rad]
+        config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
+
 
         float max_current_ramp = axis_->motor_.config_.calibration_current / start_lock_duration * 2.0f;
         axis_->open_loop_controller_.max_current_ramp_ = max_current_ramp;
@@ -388,8 +396,7 @@ bool Encoder::run_offset_calibration() {
         osDelay(1);
     }
 
-    config_.calib_scan_omega = 2.0f * M_PI;
-    config_.calib_scan_distance = 20.0f * M_PI; // rad electrical
+
 
     int32_t init_enc_val = shadow_count_;
     uint32_t num_steps = 0;
@@ -739,6 +746,9 @@ bool Encoder::update() {
         case MODE_SPI_ABS_AMS:
         case MODE_SPI_ABS_CUI: 
         case MODE_SPI_ABS_AEAT: {
+
+            if(config_.is_high_speed_encode_query_enabled == false)
+            return true;
 
             uint32_t rawVal = SPI1->DR;
 

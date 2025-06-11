@@ -178,27 +178,6 @@ void UART_ParseFrame_(uint8_t* pdata) {
 						
             break;
 
-		case FRAME_CMD_PDO_READ:
-			{
-			
-				// Read all PDO channels
-				for(int i = 0; i < 6; i++) {
-					// Read each PDO channel
-					value = PDO_Read(i, &length);
-					
-					if(length > 0) {
-						// Pack data in little-endian format
-						for(int j = 0; j < length; j++) {
-							tx_buf[pos++] = (value >> (8*j)) & 0xFF;
-						}
-					}
-				}
-			
-				// Send response frame with all PDO data
-				UART_PushFrame_(pos, FRAME_CMD_PDO_READ, 0, 0, tx_buf);
-			}
-			break;
-
 		case FRAME_CMD_RESET:
 			// Check magic number to confirm reset
 			 value = (pdata[6 + 1] << 8) | pdata[6];
@@ -253,7 +232,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			// 获取当前状态
 			
 			int16_t target_pos  =  axis.encoder_.pos_abs_;
-			int16_t current_pos =   *axis.pos_src_;
+			int16_t current_pos = axis.encoder_erro_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
 			int16_t current_vel = *axis.encoder_.phase_vel_.any(); // 转换为毫秒单位
 			int16_t target_cur =     axis.motor_.timing_log_[3];

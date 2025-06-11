@@ -22,6 +22,8 @@ public:
     float test_target_current_ = 3.0f;
     int32_t cnt = 0;
 
+    bool wrapped_enabled_ = false; // Enable wrapping of total_distance_ to avoid overflow
+
     // State/Outputs
     uint32_t timestamp_ = 0;
     OutputPort<float2D> Idq_setpoint_ = {{0.0f, 0.0f}};

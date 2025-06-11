@@ -70,7 +70,7 @@ void encos_ack_type_5(Axis* &axis, int32_t query_info)
         float f;
         uint32_t u;
     } converter;
-    
+    converter.u = 0; // Initialize to zero
     switch (query_info) {
 
         case 1:

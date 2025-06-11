@@ -94,7 +94,7 @@ public:
     float kd_  = 0;
 
     float pos_setpoint_ = 0.0f; // [turns]
-    int32_t pos_setpoint_pu_q15_ =0;
+    int16_t pos_setpoint_pu_q15_ =0;
     float vel_setpoint_ = 0.0f; // [turn/s]
     int16_t vel_setpoint_pu_q11_ = 0;
     // float vel_setpoint = 800.0f; <sensorless example>
@@ -104,7 +104,7 @@ public:
     float input_pos_ = 0.0f;     // [turns]
     float input_vel_ = 0.0f;     // [turn/s]
     float input_torque_ = 0.0f;  // [Nm]
-    int16_t input_pos_pu_q11_ = 0;
+    int16_t input_torque_pu_q11_ = 0;
     float input_filter_kp_ = 0.0f;
     float input_filter_ki_ = 0.0f;
 

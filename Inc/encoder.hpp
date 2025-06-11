@@ -35,9 +35,9 @@ public:
         float offset_float = 0.0f; // Sub-count phase alignment offset
         bool enable_phase_interpolation = true; // Use velocity to interpolate inside the count state
         float calib_range = 0.002f; // Accuracy required to pass encoder cpr check
-        float calib_scan_distance = 16.0f * M_PI; // rad electrical
-        float calib_scan_omega = 1.0f * M_PI; // rad/s electrical
-        float bandwidth = 4000.0f;
+        float calib_scan_distance = 20.0f * M_PI; // rad electrical
+        float calib_scan_omega = 2.0f * M_PI; // rad/s electrical
+        float bandwidth = 2000.0f;
         bool ignore_illegal_hall_state = false; // dont error on bad states like 000 or 111
 
         int32_t GearboxOutputEncoder_cpr = (1<<16);
@@ -135,8 +135,7 @@ public:
         }
         
         // 获取相邻的校准点
-        uint16_t pos = original_pos[idx];
-        float coef = coeff[idx];
+
         int32_t calid_pos = 0;
         // 线性插值计算系数
         if(idx > 0)
@@ -190,20 +189,20 @@ public:
     uint16_t motor_pos_in_sector_ = 0;
     int32_t hybrid_position_ = 0;
 
-
+    uint8_t mt600_reg_value_ = 198; // default value for MT600 encoder 199
 
     OutputPort<float> pos_estimate_ = 0.0f; // [turn]
     OutputPort<float> vel_estimate_ = 0.0f; // [turn/s]
 
     float gear_vel_estimate_rad_ = 0.0f; // [rad/s] 
-    int32_t gear_vel_estimate_rad_pu_q11_ =0 ;
+    int16_t gear_vel_estimate_rad_pu_q11_ =0 ;
 
     int32_t q_vel_estimate_= 0;
     float pos_cpr_ = 0.0f;      // [turn]
     float pos_circular_ = 0.0f; // [turn]
 
     float gearboxpos_ = 0;
-    int32_t gearboxpos_rad_pu_q15_ = 0;
+    int16_t gearboxpos_rad_pu_q15_ = 0;
     
     bool pos_estimate_valid_ = false;
     bool vel_estimate_valid_ = false;
@@ -217,7 +216,7 @@ public:
     float gear_outside_vel_estimate_rad_ = 0.0f;
     float gear_boxpos_rad_ = 0.0f;
     float pos_estimate_rad_ = 0.0f; // [rad]
-    int32_t pos_estimate_rad_pu_q15_ = 0; // [rad]
+    int16_t pos_estimate_rad_pu_q15_ = 0; // [rad]
 
     int16_t tim_cnt_sample_ = 0; // 
     // Updated by low_level pwm_adc_cb
@@ -257,7 +256,7 @@ public:
     uint16_t GearboxOutputEncoder_spi_cs_pin_;
 
     void set_zero_pos (void) { pos_estimate_counts_ = shadow_count_ ;  }
-
+    void update_mt600_reg(uint8_t reg_value);
     uint32_t abs_spi_cr1;
     uint32_t abs_spi_cr2;
     uint32_t raw_data1_ = 0;

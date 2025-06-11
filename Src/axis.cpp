@@ -79,7 +79,7 @@ Axis::LockinConfig_t Axis::default_sensorless() {
 }
 
 
-int32_t *  Axis::get_pos_src(bool is_gear_position){
+int16_t *  Axis::get_pos_src(bool is_gear_position){
 
     if(true == is_gear_position )
     {
@@ -124,7 +124,7 @@ void Axis::set_axis_pvt_parm(axis_pvt_parm_t *axis_pvt_parm)
     controller_.vel_setpoint_pu_q11_ = (axis_pvt_parm->vel_setpoint - 2048);   // 18/ 2048
 
     torque_setpoint = axis_pvt_parm->torque_setpoint - 2048;
-    controller_.input_pos_pu_q11_ = torque_setpoint;
+    controller_.input_torque_pu_q11_ = torque_setpoint;
 
 } 
 
@@ -133,7 +133,7 @@ void Axis::set_axis_current(int16_t current)
     motor_.using_old_torque_constant_ = true;
     controller_.config_.kp_pu_q12_ = 0;
     controller_.config_.kd_pu_q9_ = 0;
-    controller_.input_pos_pu_q11_ = current;
+    controller_.input_torque_pu_q11_ = current;
 
 }
 
@@ -450,6 +450,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     open_loop_controller_.Vdq_setpoint_ = {0.0f, 0.0f};
     open_loop_controller_.phase_ = 0.0f;
     open_loop_controller_.phase_vel_ = 0.0f;
+    open_loop_controller_.wrapped_enabled_ = true;
 
     open_loop_controller_.max_current_ramp_ = lockin_config.current / lockin_config.ramp_time;
     open_loop_controller_.max_voltage_ramp_ = lockin_config.current / lockin_config.ramp_time;
@@ -476,7 +477,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool subscribed_to_idx_once = false;
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
-
+    static float last_total_distance_wrapped_ =0;
 
     for (size_t i = 0; i < (size_t)( 500); ++i) {
         if (!motor_.is_armed_) {
@@ -488,7 +489,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         }
         osDelay(1);
     }
-    init_gear_pos_  = encoder_.sencond_pos_abs_;
+    init_gear_pos_  = encoder_.pos_abs_;
     open_loop_controller_.target_vel_ = lockin_config.vel;
 
 
@@ -519,6 +520,26 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         // TODO: use new sync function instead
         asm volatile ("" ::: "memory");
         osDelay(1);
+
+        open_loop_encoder_pos_ = encoder_.pos_abs_ - init_gear_pos_;
+        encoder_erro_ = int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI) - open_loop_encoder_pos_;
+        if(encoder_erro_ > 30000)
+        {
+            encoder_erro_ -= 32786;
+        }
+
+        if(encoder_erro_ < -30000)
+        {
+            encoder_erro_ += 32786;
+        }
+
+        if(last_total_distance_wrapped_ -open_loop_controller_.total_distance_wrapped_ > 3.0f )
+        {
+            init_gear_pos_ =  encoder_.pos_abs_;
+        }
+        last_total_distance_wrapped_ = open_loop_controller_.total_distance_wrapped_;
+
+        
     }
 
     if (!success || !remain_armed) {

@@ -344,13 +344,14 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     uint32_t set_torque_raw_data_ = 0;
 
     bool reset_zero_pos_ = false;
-
+    int16_t open_loop_encoder_pos_ = 0;
+    int16_t encoder_erro_ = 0;
 
 
     bool is_gear_position_used_ = true;
-    int32_t * pos_src_ = nullptr;
+    int16_t * pos_src_ = nullptr;
 
-    int32_t * get_pos_src(bool is_gear_position);
+    int16_t * get_pos_src(bool is_gear_position);
     void set_encos_position_src(bool value){
         pos_src_ = get_pos_src(value); 
     }

@@ -46,7 +46,7 @@ extern "C" {
 //修改成canopen的命令
 #define FRAME_CMD_SDO_READ     0x82  // Read object dictionary entry (SDO)
 #define FRAME_CMD_SDO_WRITE    0x83  // Write object dictionary entry (SDO)
-#define FRAME_CMD_PDO_READ     0x84  // Read PDO mapped value
+
 
 
 

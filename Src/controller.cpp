@@ -180,11 +180,11 @@ bool Controller::update() {
 
         if( true ==  axis_->motor_.using_old_torque_constant_)
         {
-            input_torque_ = 0.01f * input_pos_pu_q11_;
+            input_torque_ = 0.01f * input_torque_pu_q11_;
         }
         else
         {
-            input_torque_ = axis_->current_coeff_encos2motor * input_pos_pu_q11_;
+            input_torque_ = axis_->current_coeff_encos2motor * input_torque_pu_q11_;
         }
 
 

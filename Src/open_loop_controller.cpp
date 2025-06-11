@@ -39,12 +39,16 @@ void OpenLoopController::update(uint32_t timestamp) {
 
 
     
-    total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 250.f );
+    total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 10.f );
 
-    // if((last_total_distance_wrapped_ - total_distance_wrapped_) > 3.0f )
-    // {
-    //     total_distance_ = total_distance_wrapped_ * 250;
-    // }
+    if(true  == wrapped_enabled_)
+    {
+        if((last_total_distance_wrapped_ - total_distance_wrapped_) > 3.0f )
+        {
+            total_distance_ = total_distance_wrapped_ * 10;
+        }
+    }
+
 
     last_total_distance_wrapped_ = total_distance_wrapped_;
     

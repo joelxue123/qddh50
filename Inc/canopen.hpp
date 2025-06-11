@@ -60,7 +60,6 @@ typedef struct {
 const OD_Entry_t* OD_FindEntry(uint16_t index, uint8_t subindex);
 int32_t OD_Read(uint16_t index, uint16_t subindex, uint16_t* length);
 bool OD_Write(uint16_t index, uint16_t subindex, void *value);
-int32_t PDO_Read(uint8_t channel, uint16_t *length);
 void canopen_cmd_process( int16_t index, int16_t sub_index, void* value);
 
 #endif

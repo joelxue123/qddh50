@@ -658,7 +658,6 @@ void Motor::measure_current_offset(void)
     const int32_t EXPECTED_CENTER = 32768;  // ADC中点
     const int32_t ALLOWED_DEVIATION = 1500; // 允许偏差
     
-    bool in_range = true;
     // 检查是否在合理范围内
     if (std::abs(DC_calib_.Q16_phA - EXPECTED_CENTER) > ALLOWED_DEVIATION ||
         std::abs(DC_calib_.Q16_phB - EXPECTED_CENTER) > ALLOWED_DEVIATION)
@@ -1077,8 +1076,6 @@ void Motor::update(uint32_t timestamp) {
 
     float vd = 0.0f;
     float vq = 0.0f;
-
-    std::optional<float> phase_vel = phase_vel_src_.present();
 
     Vdq_setpoint_ = {vd, vq};
 

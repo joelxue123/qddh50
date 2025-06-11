@@ -8,10 +8,21 @@ static PDO_Map_t scope_map[6] = {
     {{0x4000, 0}},  // CH1: Current Position
     {{0x4001, 0}},  // CH2: Current Velocity 
     {{0x4002, 0}},  // CH3: Current Current
-    {{0, 0}},       // CH4: Unmapped
-    {{0, 0}},       // CH5: Unmapped 
-    {{0, 0}}        // CH6: Unmapped
+    {{0x4003, 0}},       // CH4: Unmapped
+    {{0x4004, 0}},       // CH5: Unmapped 
+    {{0x4005, 0}}        // CH6: Unmapped
 };
+
+// PDO mapping configuration
+ int16_t *comm_buf[6] = {
+    {&axis.controller_.pos_setpoint_pu_q15_},  // CH1: setpoint Position
+    {&axis.encoder_.pos_estimate_rad_pu_q15_},  // CH2: measured Position
+    {&axis.controller_.vel_setpoint_pu_q11_},  // CH3: setpoint Velocity
+    {&axis.encoder_.gear_vel_estimate_rad_pu_q11_},  // CH4: measured Velocity
+    {&axis.controller_.input_torque_pu_q11_},  // CH5: setpoint Current 
+    {&axis.motor_.current_control_.q_iq_measured_}   // CH6: measured Current
+};
+
 
 // Object Dictionary
 static const OD_Entry_t OD_List[] = {
@@ -52,13 +63,15 @@ static const OD_Entry_t OD_List[] = {
     {0x2023, 0, OD_INT8_RW, &axis.encoder_.config_.pre_calibrated},
     {0x2024, 0, OD_INT8_RW, &axis.encoder_.config_.is_high_speed_encode_query_enabled},
     {0x2025, 0, OD_REAL32_RW, &axis.encoder_.config_.bandwidth},
+    {0x2026, 0, OD_INT8_RW, &axis.encoder_.mt600_reg_value_},
+    
     
     
     // Sub Encoder Parameters  
-    {0x2026, 0, OD_INT32_RW, &axis.encoder_.config_.GearboxOutputEncoder_cpr},
-    {0x2027, 0, OD_INT32_RW, &axis.encoder_.config_.Gearoffset},
-    {0x2028, 0, OD_INT8_RW, &axis.is_gear_position_used_},
-    {0x2029,0, OD_INT8_RW, &axis.reset_zero_pos_},
+    {0x202a, 0, OD_INT32_RW, &axis.encoder_.config_.GearboxOutputEncoder_cpr},
+    {0x202b, 0, OD_INT32_RW, &axis.encoder_.config_.Gearoffset},
+    {0x202c, 0, OD_INT8_RW, &axis.is_gear_position_used_},
+    {0x202d,0, OD_INT8_RW, &axis.reset_zero_pos_},
 
 
 
@@ -102,7 +115,7 @@ static const OD_Entry_t OD_List[] = {
 
     // current Related
     {0x3020, 0, OD_REAL32_RW, (void*)&axis.controller_.input_torque_},
-    {0x3021, 0, OD_INT16_RW, (void*)&axis.controller_.input_pos_pu_q11_},
+    {0x3021, 0, OD_INT16_RW, (void*)&axis.controller_.input_torque_pu_q11_},
     {0x3022, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_Idq_setpoint_[0]},
     {0x3023, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_Idq_setpoint_[1]},
     {0x3024, 0, OD_INT16_RO, (void*)&axis.motor_.current_control_.q_iq_measured_},
@@ -218,40 +231,6 @@ bool OD_Write(uint16_t index, uint16_t subindex, void *value) {
 }
 
 
-
-int32_t PDO_Read(uint8_t channel, uint16_t *length) {
-    // Initialize length to 0
-    if(length) *length = 0;
-    
-    // Validate channel
-    if(channel >= 6) {
-        return 0;
-    }
-    
-    // Get mapping configuration
-    PDO_Map_t map = scope_map[channel];
-    if(map.raw == 0) {
-        return 0;  // Channel not mapped
-    }
-    
-    // Get source parameter directly
-    const OD_Entry_t* entry = OD_FindEntry(map.fields.index, map.fields.subindex);
-    if(!entry || !(entry->type_access & OD_ACCESS_RO)) {
-        return 0;
-    }
-    
-    // Read data with length information
-    uint16_t data_length;
-    int32_t data = OD_Read(map.fields.index, map.fields.subindex, &data_length);
-    
-    // Update length if pointer provided
-    if(length) *length = data_length;
-    
-    return data;
-}
-
-
-
 void canopen_cmd_process( int16_t index, int16_t sub_index, void* value)
 {
     int16_t cmd  = index;
@@ -259,12 +238,12 @@ void canopen_cmd_process( int16_t index, int16_t sub_index, void* value)
 
     switch (cmd)
     {
-    case 0x2028:
+    case 0x202c:
         axis.is_gear_position_used_ = data;
         axis.set_encos_position_src(axis.is_gear_position_used_);
         /* code */
         break;
-    case 0x2029:
+    case 0x202d:
         {
             if(true ==  axis.reset_zero_pos_)
             {
@@ -273,6 +252,41 @@ void canopen_cmd_process( int16_t index, int16_t sub_index, void* value)
             }
         }
         /* code */
+        break;
+    case 0x2026:
+        {
+            axis.encoder_.mt600_reg_value_ = data;
+            axis.encoder_.update_mt600_reg(axis.encoder_.mt600_reg_value_);
+        }
+        break;
+
+    case 0x6000:
+        {
+            // Find entry and validate access rights
+            const OD_Entry_t* entry = OD_FindEntry(index, sub_index);
+            if(!entry || !(entry->type_access & OD_ACCESS_RO)) {
+                return ;
+            }
+
+            // Handle array access
+            uint8_t array_index = (entry->subindex > 0) ? sub_index : 0;
+            if(array_index >= entry->subindex && entry->subindex > 0) {
+                return ;
+            }
+            // 获取PDO映射数据
+            PDO_Map_t* pdo_map_array = (PDO_Map_t*)entry->data;
+            PDO_Map_t current_mapping = pdo_map_array[sub_index];
+
+            // 解析PDO映射结构
+            uint16_t target_od_index = current_mapping.fields.index;
+            uint8_t target_od_subindex = current_mapping.fields.subindex;
+
+            // 查找目标对象字典条目
+            const OD_Entry_t* target_entry = OD_FindEntry(target_od_index, target_od_subindex);
+
+            comm_buf[sub_index] = (int16_t *)target_entry->data;
+
+        }
         break;
     
     default:
