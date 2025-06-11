@@ -70,7 +70,7 @@ public:
     virtual  ODriveIntf::MotorIntf::Error get_output(
             uint32_t output_timestamp,
             float (&pwm_timings)[N_PHASES],
-            std::optional<float>* ibus) = 0;
+            std::optional<float>* ibus,uint8_t *sector) = 0;
 };
 
 class AlphaBetaFrameController : public PhaseControlLaw<3> {
@@ -83,7 +83,7 @@ private:
      ODriveIntf::MotorIntf::Error get_output(
             uint32_t output_timestamp,
             float (&pwm_timings)[3],
-            std::optional<float>* ibus) final;
+            std::optional<float>* ibus,uint8_t *sector) final;
 
 protected:
     virtual  ODriveIntf::MotorIntf::Error on_measurement(

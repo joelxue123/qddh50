@@ -234,9 +234,9 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			int16_t target_pos  =  axis.encoder_.pos_abs_;
 			int16_t current_pos = axis.encoder_erro_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
-			int16_t current_vel = *axis.encoder_.phase_vel_.any(); // 转换为毫秒单位
-			int16_t target_cur =     axis.motor_.timing_log_[3];
-			int16_t current_cur =    axis.motor_.timing_log_[4];
+			int16_t current_vel = axis.motor_.current_sector_; // 转换为毫秒单位
+			int16_t target_cur =      axis.motor_.current_meas_.Q16_phA_raw; // 目标电流
+			int16_t current_cur =     axis.motor_.current_meas_.Q16_phB_raw;
 			
 		
 			int16_t temp = axis.fet_thermistor_.temperature_;//vbus_voltage;

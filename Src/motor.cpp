@@ -641,18 +641,22 @@ void Motor::measure_current_offset(void)
 {
     int32_t phA_sum_ADCValue = 0;  
     int32_t phB_sum_ADCValue = 0;
+    int32_t phC_sum_ADCValue = 0;
     
     DC_calib_.Q16_phA = 0;
     DC_calib_.Q16_phB = 0;
+    DC_calib_.Q16_phC = 0;
     for (size_t i = 0; i < 1000; ++i) {
 
-        phA_sum_ADCValue += (uint16_t)current_meas_.Q16_phA;
-        phB_sum_ADCValue += (uint16_t)current_meas_.Q16_phB;
+        phA_sum_ADCValue += (uint16_t)current_meas_.Q16_phA_raw;
+        phB_sum_ADCValue += (uint16_t)current_meas_.Q16_phB_raw;
+        phC_sum_ADCValue += (uint16_t)current_meas_.Q16_phC_raw;
 
         osDelay(0);
     }
     DC_calib_.Q16_phA =   phA_sum_ADCValue / 1000;
     DC_calib_.Q16_phB =   phB_sum_ADCValue / 1000;
+    DC_calib_.Q16_phC =   phC_sum_ADCValue / 1000;
 
 
     const int32_t EXPECTED_CENTER = 32768;  // ADC中点
@@ -698,7 +702,8 @@ bool Motor::run_calibration() {
 
 bool Motor::enqueue_modulation_timings(float mod_alpha, float mod_beta) {
     float tA, tB, tC;
-    if (SVM(mod_alpha, mod_beta, &tA, &tB, &tC) != 0)
+    uint8_t sector;
+    if (SVM(mod_alpha, mod_beta, &tA, &tB, &tC,&sector) != 0)
     return set_error(ODriveIntf::MotorIntf::ERROR_MODULATION_MAGNITUDE), false;
 
 
@@ -1117,7 +1122,7 @@ void Motor::pwm_update_cb(uint32_t output_timestamp) {
 
     if (control_law_) {
         control_law_status = control_law_->get_output(
-            output_timestamp, pwm_timings, &i_bus);
+            output_timestamp, pwm_timings, &i_bus,&current_sector_);
     }
 
    // Apply control law to calculate PWM duty cycles

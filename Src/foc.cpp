@@ -26,7 +26,7 @@ ODriveIntf::MotorIntf::Error AlphaBetaFrameController::on_measurement(
 
 ODriveIntf::MotorIntf::Error AlphaBetaFrameController::get_output(
             uint32_t output_timestamp, float (&pwm_timings)[3],
-            std::optional<float>* ibus) {
+            std::optional<float>* ibus,uint8_t *sector) {
     std::optional<float2D> mod_alpha_beta;
     ODriveIntf::MotorIntf::Error status = get_alpha_beta_output(output_timestamp, &mod_alpha_beta, ibus);
     
@@ -37,12 +37,19 @@ ODriveIntf::MotorIntf::Error AlphaBetaFrameController::get_output(
     }
 
     float tA, tB, tC;
-    if (SVM(mod_alpha_beta->first, mod_alpha_beta->second, &tA, &tB, &tC) != 0)
+    uint8_t local_sector;
+    if (SVM(mod_alpha_beta->first, mod_alpha_beta->second, &tA, &tB, &tC,&local_sector) != 0)
     {
         return ODriveIntf::MotorIntf::Error::ERROR_MODULATION_MAGNITUDE;
     }
-        
+    *sector = local_sector;    
 
+    const float max_duty = 0.98f;  // 95% 最大占空比
+    const float min_duty = 0.02f;  // 5% 最小占空比
+    
+    tA = std::clamp(tA, min_duty, max_duty);
+    tB = std::clamp(tB, min_duty, max_duty);
+    tC = std::clamp(tC, min_duty, max_duty);
 
     pwm_timings[0] = tA;
     pwm_timings[1] = tB;
@@ -202,7 +209,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 0.80f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
+        float mod_scalefactor = 0.95f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;

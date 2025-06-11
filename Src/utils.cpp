@@ -31,7 +31,7 @@ uint8_t calcCRC(uint8_t* buffer, uint8_t length) {
     return crcTable[temp];
 }
 
-int SVM(float alpha, float beta, float* tA, float* tB, float* tC) {
+int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *sector) {
     int Sextant;
 
     if (beta >= 0.0f) {
@@ -64,6 +64,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC) {
                 Sextant = 5;  // sextant v5-v6
         }
     }
+
+     *sector = Sextant;
 
     switch (Sextant) {
         // sextant v1-v2
@@ -345,8 +347,9 @@ void test_svm(float mod_q, float mod_d, float* theta, float *ta, float *tb, floa
     float mod_alpha = c_p * mod_d - s_p * mod_q;    // α = d*cos(θ) - q*sin(θ)
     float mod_beta  = c_p * mod_q + s_p * mod_d;    // β = q*cos(θ) + d*sin(θ)
     
+    uint8_t sector = 0;
     // Calculate PWM duty cycles
-    SVM(mod_alpha, mod_beta, ta, tb, tc);
+    SVM(mod_alpha, mod_beta, ta, tb, tc,&sector);
     
     // Wrap angle to [-π, π]
     *theta = wrap_pm_pi(*theta);

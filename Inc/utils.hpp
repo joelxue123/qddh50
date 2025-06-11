@@ -109,7 +109,8 @@ static inline float wrap_pm_pi(float theta) {
 // as per the magnitude invariant clarke transform
 // The magnitude of the alpha-beta vector may not be larger than sqrt(3)/2
 // Returns 0 on success, and -1 if the input was out of range
-int SVM(float alpha, float beta, float* tA, float* tB, float* tC);
+int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *sector);
+
 
 float fast_atan2(float y, float x);
 float horner_fma(float x, const float *coeffs, size_t count);
