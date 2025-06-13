@@ -147,7 +147,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     float V_to_mod = 1.0f / mod_to_V;
 
 
+
     if (enable_current_control_) {
+
         // Current control mode
 
         if (!pi_gains_.has_value()) {
@@ -196,6 +198,55 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         auto [Id, Iq] = *Idq;
         auto [Id_setpoint, Iq_setpoint] = *Idq_setpoint_;
 
+
+        if (enable_flux_weakening_) {
+            static const float INV_SQRT3 = 0.57735026919f;  // 1/√3
+            float vd_approx = final_v_d_;
+            float vq_approx = final_v_q_;
+
+                // 2. 计算电压幅值 √(Vd² + Vq²)
+            float voltage_amplitude = sqrt(vd_approx * vd_approx + vq_approx * vq_approx);
+                    // 3. 计算目标电压 (90%的最大线电压)
+            float max_line_voltage = vbus_voltage * INV_SQRT3;
+            float voltage_target = max_line_voltage * 0.9f;
+
+            // 4. 计算电压误差
+            float voltage_error = voltage_target - voltage_amplitude;
+                // 5. PI控制器计算Id补偿
+            float id_fw_compensation = kp_fw_ * voltage_error + integral_fw_;
+            
+            // 6. Id参考值管理（ST风格）
+            if (id_fw_compensation >= 0.0f) {
+                // 不需要弱磁，记住当前Id作为基础
+                id_offset_ = Id_setpoint;  // 记住原始设定值
+                fw_active_ = false;
+            } else {
+                // 需要弱磁，在基础Id上叠加补偿
+                Id_setpoint = id_offset_ + id_fw_compensation;
+                fw_active_ = true;
+            }
+            
+            // 7. 去磁保护限制
+            if (Id_setpoint < demag_current_limit_) {
+                Id_setpoint = demag_current_limit_;
+            }
+            
+            // 8. 计算可用Iq（电流圆限制）
+            float iq_sq_available = nominal_current_sq_ - Id_setpoint * Id_setpoint;
+            float iq_max_available = sqrt(std::max(0.0f, iq_sq_available));
+            // 9. 限制Iq参考值
+            Iq_setpoint = std::clamp(Iq_setpoint, -iq_max_available, iq_max_available);
+            
+            bool output_saturated = (Id_setpoint <= demag_current_limit_);
+            // 10. 更新积分器（带反饱和保护）
+            if (!output_saturated ) {
+                integral_fw_ += ki_fw_ * voltage_error * current_meas_period;
+                // 积分限制，防止积分饱和
+                integral_fw_ = std::clamp(integral_fw_, demag_current_limit_, 0.0f);  // 弱磁只输出负电流
+            }
+        }
+
+
         float ilim = motor_->effective_current_lim();
         Id_setpoint = std::clamp(Id_setpoint, -ilim, ilim);
         Iq_setpoint = std::clamp(Iq_setpoint, -ilim, ilim);
@@ -209,7 +260,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 1.10f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
+        float mod_scalefactor = 1.1f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;

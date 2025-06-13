@@ -1059,6 +1059,7 @@ void Motor::update(uint32_t timestamp) {
 
     float ilim = config_.current_lim;
 
+    
     id = std::clamp(id, -ilim*0.99f, ilim*0.99f); // 1% space reserved for Iq to avoid numerical issues
 
     iq = current_setpoint;

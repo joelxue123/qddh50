@@ -172,7 +172,7 @@ static Vector_Time_t PWMC_RecalcT1T2_OVM(Vector_Time_t time, OVM_Mode_t mode, in
 
 int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *sector) {
     int Sextant;
-
+    const float VOLTAGE_LIMIT_FACTOR = 0.98f;
   /* Private variables ----------------------------------------------------------*/
   /* Overmodulation gain array */
   static const uint16_t aOVMGain[OVM_GAIN_ARRAY_SIZE]={\
@@ -313,8 +313,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t2 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t1 = (float)vector_time.T1 / 32768.0f;
-            t2 = (float)vector_time.T2 / 32768.0f;
+            t1 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t2 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
             // PWM timings
             *tC = (1.0f - t1 - t2) * 0.5f;
             *tB = *tC + t2;
@@ -331,8 +331,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t3 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t2 = (float)vector_time.T1 / 32768.0f;
-            t3 = (float)vector_time.T2 / 32768.0f;
+            t2 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t3 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
 
             // PWM timings
             *tC = (1.0f - t2 - t3) * 0.5f;
@@ -350,8 +350,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t4 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t3 = (float)vector_time.T1 / 32768.0f;
-            t4 = (float)vector_time.T2 / 32768.0f;
+            t3 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t4 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
             // PWM timings
             *tA = (1.0f - t3 - t4) * 0.5f;
             *tC = *tA + t4;
@@ -368,8 +368,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t5 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t4 = (float)vector_time.T1 / 32768.0f;
-            t5 = (float)vector_time.T2 / 32768.0f;
+            t4 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t5 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
             // PWM timings
             *tA = (1.0f - t4 - t5) * 0.5f;
             *tB = *tA + t4;
@@ -386,8 +386,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t6 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t5 = (float)vector_time.T1 / 32768.0f;
-            t6 = (float)vector_time.T2 / 32768.0f;
+            t5 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t6 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR/ 32768.0f;
 
             // PWM timings
             *tB = (1.0f - t5 - t6) * 0.5f;
@@ -405,8 +405,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t1 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t6 = (float)vector_time.T1 / 32768.0f;
-            t1 = (float)vector_time.T2 / 32768.0f;
+            t6 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
+            t1 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR / 32768.0f;
             // PWM timings
             *tB = (1.0f - t6 - t1) * 0.5f;
             *tC = *tB + t6;

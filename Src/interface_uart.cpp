@@ -231,9 +231,9 @@ void UART_ParseFrame_(uint8_t* pdata) {
 	
 			// 获取当前状态
 			
-			int16_t target_pos  =  TIM1->CCR1;
-			int16_t current_pos =  TIM1->CCR2; 
-			int16_t target_vel = TIM1->CCR3;
+			int16_t target_pos  =  axis.encoder_.pos_abs_; // 目标位置
+			int16_t current_pos =  axis.encoder_.sencond_pos_abs_; 
+			int16_t target_vel = 0;
 			int16_t current_vel =    *axis.encoder_.vel_estimate_.any(); // 转换为毫秒单位
 			int16_t target_cur =      axis.motor_.current_meas_.Q16_phA_raw; // 目标电流
 			int16_t current_cur =     axis.motor_.current_meas_.Q16_phB_raw;

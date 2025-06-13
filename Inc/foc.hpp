@@ -88,6 +88,17 @@ public:
     float dec_vq_ = 0;
     float dec_vd_ = 0;
     Motor *motor_ = nullptr;
+    bool enable_flux_weakening_ = false; // If true then the controller will apply flux weakening to the motor
+
+    // Flux weakening
+   float kp_fw_ = 0.1f;
+   float ki_fw_ = 120.f;
+   float demag_current_limit_ = -5.f;
+   float nominal_current_sq_ = 30 * 30; // [A^2] - the current squared at which the flux weakening starts
+   float integral_fw_ = 0.0f; // [A] - the integral of the flux weakening current
+   float id_offset_ = 0.0f;
+   bool fw_active_ = false; // If true then the flux weakening is active
+
 
 };
 
