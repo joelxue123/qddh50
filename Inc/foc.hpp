@@ -88,7 +88,7 @@ public:
     float dec_vq_ = 0;
     float dec_vd_ = 0;
     Motor *motor_ = nullptr;
-    bool enable_flux_weakening_ = false; // If true then the controller will apply flux weakening to the motor
+    bool enable_flux_weakening_ = true; // If true then the controller will apply flux weakening to the motor
 
     // Flux weakening
    float kp_fw_ = 0.1f;

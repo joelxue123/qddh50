@@ -258,10 +258,14 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
 
+        final_v_q_  = mod_q * mod_to_V;
+        final_v_d_  = mod_d * mod_to_V;
+
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
         float mod_scalefactor = 1.1f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
         if (mod_scalefactor < 1.0f) {
+
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;
             // TODO make decayfactor configurable
@@ -282,8 +286,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
 
 
-    final_v_q_  = mod_q * mod_to_V;
-    final_v_d_  = mod_d * mod_to_V;
+
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;

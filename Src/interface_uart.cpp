@@ -228,11 +228,11 @@ void UART_ParseFrame_(uint8_t* pdata) {
 		//AA 55 15 01 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 96 
 		// 发送一帧状态数据
 		{	
-	
 			// 获取当前状态
 			
 			int16_t target_pos  =  axis.encoder_.pos_abs_; // 目标位置
-			int16_t current_pos =  axis.encoder_.sencond_pos_abs_; 
+			int16_t current_pos  =  axis.encoder_erro_;
+; 
 			int16_t target_vel = 0;
 			int16_t current_vel =    *axis.encoder_.vel_estimate_.any(); // 转换为毫秒单位
 			int16_t target_cur =      axis.motor_.current_meas_.Q16_phA_raw; // 目标电流
