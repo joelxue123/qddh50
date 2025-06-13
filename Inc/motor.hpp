@@ -115,7 +115,7 @@ public:
         float I2T_THRESHOLD = 3360.0f;              // I2t protection threshold
         static constexpr float DECAY_FACTOR = 0.9998f;               // I2t decay factor
         static constexpr float THERMAL_INTEGRATION_RATE = 0.002f;    // Integration time constant
-        static constexpr int STALL_COUNT_THRESHOLD = 250;           // Stall detection time
+        static constexpr int STALL_COUNT_THRESHOLD = 1000;           // Stall detection time
     };
 
 

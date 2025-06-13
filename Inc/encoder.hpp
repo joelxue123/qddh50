@@ -189,7 +189,7 @@ public:
     uint16_t motor_pos_in_sector_ = 0;
     int32_t hybrid_position_ = 0;
 
-    uint8_t mt600_reg_value_ = 198; // default value for MT600 encoder 199
+    uint8_t mt600_reg_value_ = 192; // default value for MT600 encoder 199
 
     OutputPort<float> pos_estimate_ = 0.0f; // [turn]
     OutputPort<float> vel_estimate_ = 0.0f; // [turn/s]
