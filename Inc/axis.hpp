@@ -23,11 +23,11 @@ class ThermistorCurrentLimiter;
 class Axis : public ODriveIntf::AxisIntf{
 public:
     struct LockinConfig_t {
-        float current = 10.0f;           // [A]
+        float current = 3.0f;           // [A]
         float ramp_time = 0.4f;          // [s]
         float ramp_distance = 1 * M_PI;  // [rad]
         float accel = 20.0f;     // [rad/s^2]
-        float vel = 40.0f; // [rad/s]
+        float vel = 20.0f; // [rad/s]
         float finish_distance = 100.0f;  // [rad]
         bool finish_on_vel = false;
         bool finish_on_distance = false;
@@ -66,7 +66,7 @@ public:
 
 
 
-    static constexpr uint32_t PARAM_LEN = 12;
+    static constexpr uint32_t PARAM_LEN = 1;
     enum EXT_CONFIG_REG
     {
         EXT_CONFIG_REG_ENABLE_NOTCH_FILTER = 0,
@@ -98,18 +98,12 @@ public:
                                          //<! This setting only takes effect on a state transition
                                          //<! into idle or out of closed loop control.
 
-        float turns_per_step = 1.0f / 1024.0f;
 
-        bool enable_sensorless_mode = false;
         float watchdog_timeout = 1.0f; // [s]
         bool enable_watchdog = true;
         
-        // Defaults loaded from hw_config in load_configuration in main.cpp
-        uint16_t step_gpio_pin = 0;
-        uint16_t dir_gpio_pin = 0;
 
         LockinConfig_t calibration_lockin = default_calibration();
-        LockinConfig_t sensorless_ramp = default_sensorless();
         LockinConfig_t general_lockin;
         uint16_t can_node_id = 1; // Both axes will have the same id to start
         bool can_node_id_extended = false;
@@ -123,8 +117,7 @@ public:
         bool  gear_vel_used = false;    
         // custom setters
         Axis* parent = nullptr;
-        void set_step_gpio_pin(uint16_t value) { step_gpio_pin = value; parent->decode_step_dir_pins(); }
-        void set_dir_gpio_pin(uint16_t value) { dir_gpio_pin = value; parent->decode_step_dir_pins(); }
+
     };
 
     struct Homing_t {

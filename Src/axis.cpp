@@ -230,7 +230,6 @@ bool Axis::wait_for_control_iteration() {
 void Axis::step_cb() {
     const bool dir_pin = dir_port_->IDR & dir_pin_;
     const int32_t dir = (-1 + 2 * dir_pin) * step_dir_active_;
-    controller_.input_pos_ += dir * config_.turns_per_step;
     controller_.input_pos_updated();
 };
 
@@ -478,6 +477,9 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
     static float last_total_distance_wrapped_ =0;
+    static int16_t last_index = 0;
+    static bool calibration_reset = false;
+
 
     for (size_t i = 0; i < (size_t)( 500); ++i) {
         if (!motor_.is_armed_) {
@@ -489,7 +491,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         }
         osDelay(1);
     }
-    init_gear_pos_  = encoder_.pos_abs_;
+    init_gear_pos_  = 0;
     open_loop_controller_.target_vel_ = lockin_config.vel;
 
 
@@ -521,8 +523,8 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         asm volatile ("" ::: "memory");
         osDelay(1);
 
-        open_loop_encoder_pos_ = encoder_.pos_abs_ - init_gear_pos_;
-        encoder_erro_ = int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI) - open_loop_encoder_pos_;
+        open_loop_encoder_pos_ = int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI)  - init_gear_pos_;
+        encoder_erro_ =  open_loop_encoder_pos_ -  encoder_.pos_abs_ ;
         if(encoder_erro_ > 30000)
         {
             encoder_erro_ -= 32786;
@@ -533,11 +535,30 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
             encoder_erro_ += 32786;
         }
 
-        if(last_total_distance_wrapped_ -open_loop_controller_.total_distance_wrapped_ > 3.0f )
+        
+        if(last_total_distance_wrapped_ - encoder_.pos_abs_  > 32000 )
         {
-            init_gear_pos_ =  encoder_.pos_abs_;
+            init_gear_pos_ =   int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI);
+            calibration_reset = true;
         }
-        last_total_distance_wrapped_ = open_loop_controller_.total_distance_wrapped_;
+
+        // 计算标定点索引（编码器位置的高8位）
+        uint8_t current_index = encoder_.pos_abs_ >> 8;
+
+        // 更新标定数据
+        if ((current_index != last_index || calibration_reset) && (!encoder_.config_.applyencoder_error_table)) {
+            
+            if(current_index < 256)
+            {
+                encoder_.config_.encoder_error_table_[current_index] = (int16_t)encoder_erro_;
+            }
+            
+            last_index = current_index;
+            calibration_reset = false;
+        
+        }
+
+        last_total_distance_wrapped_ =  encoder_.pos_abs_;
 
         
     }
@@ -567,29 +588,17 @@ bool Axis::run_sensorless_control_loop() {
 
 
 bool Axis::start_closed_loop_control() {
-    bool sensorless_mode = config_.enable_sensorless_mode;
 
-    if (sensorless_mode) {
-        // TODO: restart if desired
-        if (!run_lockin_spin(config_.sensorless_ramp, true)) {
-            return false;
-        }
-    }
 
     // Hook up the data paths between the components
     uint32_t mask = cpu_enter_critical();
     {
-        if (sensorless_mode) {
-            controller_.pos_estimate_linear_src_.disconnect();
-            controller_.pos_estimate_circular_src_.disconnect();
-            controller_.pos_wrap_src_.disconnect();
-        } else{
+
             
-            controller_.pos_estimate_circular_src_.connect_to(&encoder_.pos_circular_);
-            controller_.pos_wrap_src_.connect_to(&controller_.config_.circular_setpoint_range);
-            controller_.pos_estimate_linear_src_.connect_to(&encoder_.pos_estimate_);
-            controller_.vel_estimate_src_.connect_to(&encoder_.gear_vel_estimate_rad_);
-        }
+        controller_.pos_estimate_circular_src_.connect_to(&encoder_.pos_circular_);
+        controller_.pos_estimate_linear_src_.connect_to(&encoder_.pos_estimate_);
+        controller_.vel_estimate_src_.connect_to(&encoder_.gear_vel_estimate_rad_);
+        
         // To avoid any transient on startup, we intialize the setpoint to be the current position
         controller_.control_mode_updated();
         controller_.input_pos_updated();
@@ -598,7 +607,7 @@ bool Axis::start_closed_loop_control() {
         controller_.vel_integrator_torque_ = 0.0f;
 
         motor_.torque_setpoint_src_.connect_to(&controller_.torque_output_);
-        motor_.direction_ = sensorless_mode ? 1.0f : encoder_.config_.direction;
+        motor_.direction_ = encoder_.config_.direction;
 
         motor_.current_control_.enable_current_control_src_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL;
         motor_.current_control_.Idq_setpoint_src_.connect_to(&motor_.Idq_setpoint_);
@@ -614,13 +623,6 @@ bool Axis::start_closed_loop_control() {
         
         motor_.config_.R_wL_FF_enable  = true;
 
-        if (sensorless_mode) {
-            // Make the final velocity of the loĉk-in spin the setpoint of the
-            // closed loop controller to allow for smooth transition.
-            float vel = config_.sensorless_ramp.vel / (2.0f * M_PI * motor_.config_.pole_pairs);
-            controller_.input_vel_ = vel;
-            controller_.vel_setpoint_ = vel;
-        }
     }
     cpu_exit_critical(mask);
     // In sensorless mode the motor is already armed.
@@ -763,18 +765,6 @@ void Axis::run_state_machine_loop() {
                 status = run_lockin_spin(config_.general_lockin,false);
             } break;
 
-            case AXIS_STATE_SENSORLESS_CONTROL: {
-                if (!motor_.is_calibrated_ || motor_.config_.direction==0)
-                        goto invalid_state_label;
-                //status = run_lockin_spin(config_.sensorless_ramp); // TODO: restart if desired
-                status = true;
-                if (status) {
-                    // call to controller.reset() that happend when arming means that vel_setpoint
-                    // is zeroed. So we make the setpoint the spinup target for smooth transition.
-                    controller_.vel_setpoint_ = config_.sensorless_ramp.vel / (2.0f * M_PI * motor_.config_.pole_pairs);
-                    status = run_sensorless_control_loop();
-                }
-            } break;
 
             case AXIS_STATE_CLOSED_LOOP_CONTROL: {
                 if (!motor_.is_calibrated_ || motor_.config_.direction==0)

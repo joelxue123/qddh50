@@ -65,12 +65,12 @@ public:
     // example: vel_gain is [V/(turn/s)] instead of [Nm/(turn/s)]
     // example: current_lim and calibration_current will instead determine the maximum voltage applied to the motor.
     struct Config_t {
-        bool pre_calibrated = false; // can be set to true to indicate that all values here are valid
+        bool pre_calibrated = true; // can be set to true to indicate that all values here are valid
         uint16_t pole_pairs = 10;
         uint16_t gear_ratio = 25;
         float motor_torque_base = 60.0f; // [Nm]
-        float calibration_current = 10.0f;    // [A]
-        float resistance_calib_max_voltage = 6.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.
+        float calibration_current = 4.0f;    // [A]
+        float resistance_calib_max_voltage = 16.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.
         float phase_inductance = 0.0002f;        // to be set by measure_phase_inductance
         float phase_resistance = 0.3f;        // to be set by measure_phase_resistance
         float torque_constant = 0.06f;         // [Nm/A] for PM motors, [Nm/A^2] for induction motors. Equal to 8.27/Kv of the motor
@@ -80,11 +80,11 @@ public:
         // float current_lim = 70.0f; //[A]
         float current_lim = 40.0f;          //[A]
         float current_lim_margin = 8.0f;    // Maximum violation of current_lim
-        float torque_lim = 45.f;//std::numeric_limits<float>::infinity();           //[Nm]. 
+        float torque_lim = 50.f;//std::numeric_limits<float>::infinity();           //[Nm]. 
         // Value used to compute shunt amplifier gains
         float requested_current_range = 60.0f; // [A]
         float current_control_bandwidth = 3000.0f;  // [rad/s]
-        float peak_current = 16.0f;
+        float peak_current = 27.0f;
         float nominal_current = 10.0f;
   
 

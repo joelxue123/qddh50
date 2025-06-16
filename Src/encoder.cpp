@@ -164,9 +164,7 @@ void Encoder::setup() {
     if(mode_ & MODE_FLAG_ABS){
         
         abs_spi_init();
-        if (axis_->controller_.config_.anticogging.pre_calibrated) {
-            axis_->controller_.anticogging_valid_ = true;
-        }
+
     }
     else if(mode_ & MODE_FLAG_485_ABS)
     {
@@ -178,7 +176,7 @@ void Encoder::setup() {
     GearboxOutputEncoder_cpr_inverse_ = 1.0f / config_.GearboxOutputEncoder_cpr;
 
 
-    writeMagAlphaRegister(SPI1,0x02, mt600_reg_value_);  // 180 - 200
+    writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
     error_ = ERROR_NONE;
@@ -223,9 +221,7 @@ void Encoder::enc_index_cb() {
             set_linear_count(0); // Avoid position control transient after search
         if (config_.pre_calibrated) {
             is_ready_ = true;
-            if(axis_->controller_.config_.anticogging.pre_calibrated){
-                axis_->controller_.anticogging_valid_ = true;
-            }
+
         } else {
             // We can't use the update_offset facility in set_circular_count because
             // we also set the linear count before there is a chance to update. Therefore:
@@ -471,10 +467,16 @@ bool Encoder::run_offset_calibration() {
     axis_->motor_.disarm();
 
     config_.offset = encvaluesum / num_steps;
+
     int32_t residual = encvaluesum - ((int64_t)config_.offset * (int64_t)num_steps);
     config_.offset_float = (float)residual / (float)num_steps + 0.5f;  // add 0.5 to center-align state to phase
 
+    if(config_.offset > config_.cpr)
+    {
+        config_.offset -= config_.cpr;
+    }
     is_ready_ = true;
+    config_.pre_calibrated = true;
     return true;
 
 }
@@ -754,6 +756,21 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            if( true == config_.applyencoder_error_table)
+            {
+                uint8_t index_low = (pos_abs_ >> 8) & 0xff;
+                uint8_t index_high = (index_low + 1) & 0xff;  // 处理255->0的跨越
+                uint8_t fraction = pos_abs_ & 0xff;
+                
+                // 线性插值获得精确的误差值
+                int16_t error_low = config_.encoder_error_table_[index_low];
+                int16_t error_high = config_.encoder_error_table_[index_high];
+                int16_t error = error_low + ((error_high - error_low) * fraction) / 256;
+    
+                pos_abs_ += error;
+                pos_abs_ = pos_abs_ & 0xffff;
+
+            }
             //pos_abs_ = config_.cpr - pos_abs_; //取反
 
             bool encoder_error_detected = false;

@@ -58,14 +58,14 @@ static const OD_Entry_t OD_List[] = {
     
     // Main Encoder Parameters
     {0x2020, 0, OD_INT32_RW, &axis.encoder_.config_.cpr},
-    {0x2021, 0, OD_INT32_RW, &axis.encoder_.config_.offset},
+    {0x2021, 0, OD_INT16_RW, &axis.encoder_.config_.offset},
     {0x2022, 0, OD_REAL32_RW, &axis.encoder_.config_.offset_float},
     {0x2023, 0, OD_INT8_RW, &axis.encoder_.config_.pre_calibrated},
     {0x2024, 0, OD_INT8_RW, &axis.encoder_.config_.is_high_speed_encode_query_enabled},
     {0x2025, 0, OD_REAL32_RW, &axis.encoder_.config_.bandwidth},
-    {0x2026, 0, OD_INT8_RW, &axis.encoder_.mt600_reg_value_},
-    
-    
+    {0x2026, 0, OD_INT8_RW, &axis.encoder_.config_.mt600_reg_value_},
+    {0x2027, 0, OD_INT8_RW, &axis.encoder_.config_.applyencoder_error_table},
+
     
     // Sub Encoder Parameters  
     {0x202a, 0, OD_INT32_RW, &axis.encoder_.config_.GearboxOutputEncoder_cpr},
@@ -255,8 +255,8 @@ void canopen_cmd_process( int16_t index, int16_t sub_index, void* value)
         break;
     case 0x2026:
         {
-            axis.encoder_.mt600_reg_value_ = data;
-            axis.encoder_.update_mt600_reg(axis.encoder_.mt600_reg_value_);
+            axis.encoder_.config_.mt600_reg_value_ = data;
+            axis.encoder_.update_mt600_reg(axis.encoder_.config_.mt600_reg_value_);
         }
         break;
 
