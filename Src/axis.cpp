@@ -116,9 +116,9 @@ void Axis::set_axis_pvt_parm(axis_pvt_parm_t *axis_pvt_parm)
 
     motor_.using_old_torque_constant_ = false;
 
-    controller_.config_.kp_pu_q12_ = axis_pvt_parm->kp;   //500/4096
+    controller_.config_.kp_pu_q12_ = axis_pvt_parm->kp & 0xFFF;   //500/4096
 
-    controller_.config_.kd_pu_q9_ = axis_pvt_parm->kd ;      // 5/512
+    controller_.config_.kd_pu_q9_ = axis_pvt_parm->kd & 0x1FF ;      // 5/512
     
     controller_.pos_setpoint_pu_q15_ = (axis_pvt_parm->pos_setpoint - 32768);  //12.5/ 32768
     controller_.vel_setpoint_pu_q11_ = (axis_pvt_parm->vel_setpoint - 2048);   // 18/ 2048
@@ -873,7 +873,7 @@ bool Axis::bandwidth_test_cb() {
     // Configure current test
     CurrentTestController::Config test_config{
         .test_amplitude = 4.0f,    // 2A test amplitude
-        .period_cycles = 250       // Switch every 100 cycles
+        .period_cycles = 150       // Switch every 100 cycles
     };
     // Start test
     current_test_controller_.set_config(test_config);
@@ -885,11 +885,13 @@ bool Axis::bandwidth_test_cb() {
 
     motor_.current_control_.phase_src_.connect_to(&current_test_controller_.phase_);
 
-    
+
+
     motor_.phase_vel_src_.connect_to(&current_test_controller_.phase_vel_);
     motor_.current_control_.phase_vel_src_.connect_to(&current_test_controller_.phase_vel_);
 
-    
+    motor_.config_.R_wL_FF_enable  = true;
+
     motor_.arm(&motor_.current_control_);
 
     while ((requested_state_ == AXIS_STATE_UNDEFINED) && motor_.is_armed_)

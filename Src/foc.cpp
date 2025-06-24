@@ -193,16 +193,19 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Id_setpoint = std::clamp(Id_setpoint, -ilim, ilim);
         Iq_setpoint = std::clamp(Iq_setpoint, -ilim, ilim);
 
-        float Ierr_d = Id_setpoint - Id_measured_;
-        float Ierr_q = Iq_setpoint - Iq_measured_;
+        float Ierr_d = Id_setpoint - Idq->first;
+        float Ierr_q = Iq_setpoint - Idq->second;
 
         // Apply PI control (V{d,q}_setpoint act as feed-forward terms in this mode)
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
 
+        float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
+        new_sqrt_qd_v_ = MCM_Sqrt(int32_t(new_square_qd * (1<<30))) / 32768.f;  
+        
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 0.80f * sqrt3_by_2 * 1.0f / std::sqrt(mod_d * mod_d + mod_q * mod_q);
+        float mod_scalefactor = 0.90f * sqrt3_by_2 * 1.0f / new_sqrt_qd_v_;
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;

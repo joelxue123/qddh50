@@ -54,6 +54,7 @@ static const OD_Entry_t OD_List[] = {
     {0x200b, 0, OD_REAL32_RW, &axis.motor_.config_.resistance_calib_max_voltage},
     {0x200c, 0, OD_REAL32_RW, &axis.motor_.config_.peak_current},
     {0x200d, 0, OD_REAL32_RW, &axis.motor_.config_.nominal_current},
+    {0x200e, 0, OD_REAL32_RW, &axis.motor_.config_.thermal_protection_time},
 
     
     // Main Encoder Parameters
@@ -83,6 +84,9 @@ static const OD_Entry_t OD_List[] = {
     {0x2033, 0, OD_REAL32_RW, &axis.controller_.config_.vel_gain},
     {0x2034, 0, OD_REAL32_RW, &axis.controller_.config_.vel_integrator_gain},
 
+    //motor control mode
+    {0x203a, 0, OD_INT8_RW, &axis.controller_.config_.control_mode},
+
 
     // temperature Parameters
 
@@ -109,7 +113,7 @@ static const OD_Entry_t OD_List[] = {
     {0x3012, 0, OD_REAL32_RW, (void*)&axis.controller_.config_.vel_limit},
     {0x3014, 0, OD_REAL32_RW, (void*)&axis.controller_.input_vel_},
     {0x3015, 0, OD_REAL32_RW, (void*)&axis.encoder_.vel_estimate_},
-    {0x3016, 0, OD_REAL32_RW, (void*)&axis.encoder_.gear_vel_estimate_},
+    {0x3016, 0, OD_REAL32_RW, (void*)&axis.encoder_.gear_vel_estimate_rad_},
     {0x3017, 0, OD_INT16_RW, (void*)&axis.controller_.vel_setpoint_pu_q11_},
 
 

@@ -10,7 +10,7 @@
 #include "low_level.h"
 #include "main_.hpp"
 #include "interfaces.hpp"
-#
+#include "mc_math.h"
 
 // DMA open loop continous circular buffer
 // 1ms delay periodic, chase DMA ptr around
@@ -228,17 +228,17 @@ void UART_ParseFrame_(uint8_t* pdata) {
 		//AA 55 15 01 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 96 
 		// 发送一帧状态数据
 		{	
-	
+			 
+
 			// 获取当前状态
 			
 			int16_t target_pos  =  axis.encoder_.pos_abs_;
 			int16_t current_pos = axis.encoder_erro_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
 			int16_t current_vel = *axis.encoder_.phase_vel_.any(); // 转换为毫秒单位
-			int16_t target_cur =     axis.motor_.timing_log_[3];
-			int16_t current_cur =    axis.motor_.timing_log_[4];
-			
-		
+			int16_t target_cur =    axis.motor_.timing_log_[0];
+			int16_t current_cur =     axis.motor_.timing_log_[4];
+
 			int16_t temp = axis.fet_thermistor_.temperature_;//vbus_voltage;
 			uint16_t erro = axis.error_;
 			

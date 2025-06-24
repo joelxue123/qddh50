@@ -78,12 +78,12 @@ public:
         MotorType motor_type = MOTOR_TYPE_HIGH_CURRENT;
         // Read out max_allowed_current to see max supported value for current_lim.
         // float current_lim = 70.0f; //[A]
-        float current_lim = 40.0f;          //[A]
-        float current_lim_margin = 8.0f;    // Maximum violation of current_lim
+        float current_lim = 35.0f;          //[A]
+        float thermal_protection_time = 5.0f;    // Maximum i2t time constant for I2t protection [s]
         float torque_lim = 50.f;//std::numeric_limits<float>::infinity();           //[Nm]. 
         // Value used to compute shunt amplifier gains
         float requested_current_range = 60.0f; // [A]
-        float current_control_bandwidth = 3000.0f;  // [rad/s]
+        float current_control_bandwidth = 4000.0f;  // [rad/s]
         float peak_current = 27.0f;
         float nominal_current = 10.0f;
   
@@ -146,7 +146,7 @@ public:
         protection_config_.CURRENT_THRESHOLD = std::clamp(config_.current_lim  - 1.5f,1.0f,config_.current_lim);
         peak_current_ = config_.peak_current;
         nominal_current_ = config_.nominal_current;
-        protection_config_.I2T_THRESHOLD = peak_current_ * peak_current_*3.0f;
+        protection_config_.I2T_THRESHOLD = peak_current_ * peak_current_*config_.thermal_protection_time; // I2t threshold in A^2*s
 
 
     }

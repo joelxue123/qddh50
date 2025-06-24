@@ -37,7 +37,7 @@ public:
         float calib_range = 0.003f; // Accuracy required to pass encoder cpr check
         float calib_scan_distance = 20.0f * M_PI; // rad electrical
         float calib_scan_omega = 1.0f * M_PI; // rad/s electrical
-        float bandwidth = 2000.0f;
+        float bandwidth = 3000.0f;
         bool ignore_illegal_hall_state = false; // dont error on bad states like 000 or 111
 
         int32_t GearboxOutputEncoder_cpr = (1<<16);

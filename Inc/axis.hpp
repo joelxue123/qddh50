@@ -100,7 +100,7 @@ public:
 
 
         float watchdog_timeout = 1.0f; // [s]
-        bool enable_watchdog = true;
+        bool enable_watchdog = false;
         
 
         LockinConfig_t calibration_lockin = default_calibration();

@@ -60,6 +60,7 @@ public:
 
     float mod_d;
     float mod_q;
+    float new_sqrt_qd_v_;
 
     int16_t q_phase_; // [rad]
     int16_t q_phase_vel_; // [rad/s]

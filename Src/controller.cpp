@@ -189,8 +189,7 @@ bool Controller::update() {
             // do nothing
         } break;
         case INPUT_MODE_PASSTHROUGH: {
-            pos_setpoint_ = input_pos_;
-            vel_setpoint_ = input_vel_;
+
             torque_setpoint_ = input_torque_; 
         } break;
         case INPUT_MODE_VEL_RAMP: {
@@ -338,7 +337,7 @@ bool Controller::update() {
 
     // Torque limiting
 
-    float Tlim = axis_->motor_.max_available_torque();
+    float Tlim = axis_->motor_.config_.torque_lim;
     if (torque > Tlim) {
         limited = true;
         torque = Tlim;

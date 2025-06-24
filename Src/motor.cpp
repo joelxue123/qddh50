@@ -852,7 +852,7 @@ bool Motor::FOC_current(float Id_des, float Iq_des, float I_phase, float pwm_pha
     dec_bemf_ = m_speed_est_fast * pm_flux_linkage;
 
     // Check for violation of current limit
-    float I_trip = effective_current_lim() + config_.current_lim_margin;
+    float I_trip = effective_current_lim();
     if (SQ(Id) + SQ(Iq) > SQ(I_trip)) {
         set_error(ODriveIntf::MotorIntf::ERROR_CURRENT_LIMIT_VIOLATION);
         return false;

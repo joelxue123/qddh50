@@ -26,11 +26,11 @@ public:
         InputMode input_mode = INPUT_MODE_PASSTHROUGH;             //see: InputMode_t
         float pos_gain = 20.0f;                  // [(turn/s) / turn]
         float vel_gain = 1.0f / 6.0f;            // [Nm/(turn/s)]
-        int16_t kp_pu_q12_ = 0.0f;
-        int16_t kd_pu_q9_ = 0.0f;
+        uint16_t kp_pu_q12_ = 0.0f;
+        uint16_t kd_pu_q9_ = 0.0f;
         // float vel_gain = 0.2f / 200.0f,       // [Nm/(rad/s)] <sensorless example>
-        float vel_integrator_gain = 2.0f / 6.0f; // [Nm/(turn/s * s)]
-        float vel_limit = 18.0f;                  // [turn/s] Infinity to disable.
+        float vel_integrator_gain = 0.2f / 6.0f; // [Nm/(turn/s * s)]
+        float vel_limit = 20.0f;                  // [turn/s] Infinity to disable.
         float vel_limit_tolerance = 1.2f;        // ratio to vel_lim. Infinity to disable.
         float vel_ramp_rate = 1.0f;              // [(turn/s) / s]
         float torque_ramp_rate = 0.01f;          // Nm / sec
