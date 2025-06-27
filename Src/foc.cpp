@@ -110,7 +110,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     // Park transform
     if (Ialpha_beta_measured_.has_value()) {
         auto [Ialpha, Ibeta] = *Ialpha_beta_measured_;
-        float I_phase = phase +  phase_vel * ((float)(int32_t)(i_timestamp_ - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
+        float I_phase = phase;
         float c_I = 0.0f;
         float s_I = 0.0f;
         cordic_sin_cos(I_phase, &s_I, &c_I);
@@ -136,7 +136,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     q_iq_measured_ = (int16_t)(Iq_measured_ * CURRENT_TO_ADC_RATIO);
     q_id_measured_ = (int16_t)(Id_measured_ * CURRENT_TO_ADC_RATIO);
 
-    float mod_to_V = (2.0f / 3.0f) * vbus_voltage;
+    float mod_to_V = 0.6666666f * vbus_voltage;
     float V_to_mod = 1.0f / mod_to_V;
 
 
@@ -201,11 +201,11 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
 
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
-        new_sqrt_qd_v_ = MCM_Sqrt(int32_t(new_square_qd * (1<<30))) / 32768.f;  
+        new_sqrt_qd_v_ = 32768.f / MCM_Sqrt(int32_t(new_square_qd * (1<<30)));  
         
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 0.90f * sqrt3_by_2 * 1.0f / new_sqrt_qd_v_;
+        float mod_scalefactor = 0.90f * sqrt3_by_2 * 1.0f * new_sqrt_qd_v_;
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;

@@ -501,9 +501,39 @@ void sample_encoder(void ) {
 
 
 
+// 100次浮点乘法测试
+void test_100_float_multiplications() {
+    volatile float a = 1.5f;
+    volatile float b = 2.3f;
+    volatile float result;
+    
+    
+    // 100次浮点乘法
+    for (int i = 0; i < 100; i++) {
+        result = a * b;
+        a += 0.001f;  // 防止编译器优化
+    }
+}
+
+// 100次定点乘法测试
+void test_100_fixed_point_multiplications() {
+    volatile int32_t a_q16 = (int32_t)(1.5f * 1000);  // 1.5 in Q16.16
+    volatile int32_t b_q16 = (int32_t)(2.3f * 1000);  // 2.3 in Q16.16
+    volatile int32_t result_q16;
+    
+
+    
+    // 100次定点乘法
+    for (int i = 0; i < 100; i++) {
+        result_q16 = (int32_t)(a_q16 * b_q16 );
+        a_q16 += 65;  // 防止编译器优化
+    }
+}
+
+
+
 
 volatile uint32_t timestamp_ = 0;
-
 
 // Sets up the correct chip specifc defines required by arm_math
 // This is the callback from the ADC that we expect after the PWM has triggered an ADC conversion.
@@ -543,6 +573,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.timing_log_[1] = TIM1->CNT;
 
 
+  
     float vbus_voltage_raw = get_adc_voltage_channel(0) *VBUS_S_DIVIDER_RATIO;
     vbus_voltage +=  0.8f * (vbus_voltage_raw - vbus_voltage);
  
@@ -559,6 +590,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
 
 
     axis.motor_.timing_log_[4] = TIM1->CNT;
+
     axis.signal_current_meas(); 
     
     

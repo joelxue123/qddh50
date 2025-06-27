@@ -111,7 +111,7 @@ public:
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
 
-    int32_t sector_ = 0;
+    int16_t sector_ = 0;
     uint16_t motor_pos_in_sector_ = 0;
     int32_t hybrid_position_ = 0;
 

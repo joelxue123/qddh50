@@ -81,7 +81,7 @@ void Error_Handler(void);
 
 /* Private define ------------------------------------------------------------*/
 #define TIM_1_8_CLOCK_HZ 170000000
-#define TIM_1_8_PERIOD_CLOCKS 4250 //2024-5-6  原来3500
+#define TIM_1_8_PERIOD_CLOCKS 3400 //2024-5-6  原来3500
 #define TIM_1_8_DEADTIME_CLOCKS 40
 #define TIM_APB1_CLOCK_HZ 85000000
 #define TIM_APB1_PERIOD_CLOCKS 4096
@@ -103,8 +103,8 @@ void Error_Handler(void);
 /* Current Measurement Scale Factors */
 #define ADC_CURRENT_FULL_SCALE  32768.0f     // ADC full scale value (15-bit)
 #define MAX_PHASE_CURRENT       55.0f        // Maximum measurable phase current (A)
-#define CURRENT_SCALE_FACTOR    (MAX_PHASE_CURRENT/ADC_CURRENT_FULL_SCALE)  // ~0.0013f A/bit
-#define CURRENT_TO_ADC_RATIO    (ADC_CURRENT_FULL_SCALE/MAX_PHASE_CURRENT)
+#define CURRENT_SCALE_FACTOR    0.001678466797f //(MAX_PHASE_CURRENT/ADC_CURRENT_FULL_SCALE)  // ~0.0013f A/bit
+#define CURRENT_TO_ADC_RATIO    595.7818181818f //(ADC_CURRENT_FULL_SCALE/MAX_PHASE_CURRENT)
 
 #define MAX_PHASE_VOLTAGE     40.0f        // Maximum measurable phase voltage (V)
 #define ADC_VOLTAGE_FULL_SCALE  2048.0f     // ADC full scale value (15-bit)
