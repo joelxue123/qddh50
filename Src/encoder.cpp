@@ -705,6 +705,7 @@ void Encoder::abs_spi_cs_pin_init(){
     HAL_GPIO_WritePin(GearboxOutputEncoder_spi_cs_port_, GearboxOutputEncoder_spi_cs_pin_, GPIO_PIN_SET);
 }
 
+static constexpr float TWO_PI = 2.0f * M_PI;   
 
 bool Encoder::update() {
     // update internal encoder state.
@@ -827,11 +828,11 @@ bool Encoder::update() {
 
             // 方法1: 基于电机绝对位置计算分区内位置
             motor_pos_in_sector_ = motor_pos_corrected /25;
-            hybrid_position_ = sector_ *  CPR_PER_GEAR_SECTOR / 256  + motor_pos_in_sector_;
+            hybrid_position_ = (sector_ *  CPR_PER_GEAR_SECTOR >>8)  + motor_pos_in_sector_;
 
                         // 每个 sector 的宽度
-            int32_t sector_size = CPR_PER_GEAR_SECTOR / 256;
-            int32_t sector_size_half = sector_size / 2;
+            int32_t sector_size = CPR_PER_GEAR_SECTOR >>8;
+            int32_t sector_size_half = sector_size >>1;
             
             while(1)
             {
@@ -891,7 +892,7 @@ bool Encoder::update() {
 
         
 
-            gear_boxpos_rad_ = gearboxpos_ * 2 * PI;
+            gear_boxpos_rad_ = gearboxpos_ *TWO_PI;
             gearboxpos_rad_pu_q15_ = (int32_t)(gear_boxpos_rad_ * axis_->position_coeff_motor2encos);
             
 
@@ -944,16 +945,8 @@ bool Encoder::update() {
     vel_estimate_counts_ += current_meas_period * pll_ki_ * delta_pos_cpr_counts;
   //  gear_vel_estimate_counts_ += current_meas_period * gear_pll_ki_ * delta_pos_gear_counts;
 
-
-    bool snap_to_zero_vel = false;
-    if (std::abs(vel_estimate_counts_) < 0.5f * current_meas_period * pll_ki_) {
-        vel_estimate_counts_ = 0.0f;  //align delta-sigma on zero to prevent jitter
-        snap_to_zero_vel = true;
-    }
-
-
     vel_estimate_ = vel_estimate_counts_ * cpr_inverse_;
-    gear_vel_estimate_rad_ = (*vel_estimate_.present()) * 2.0f * M_PI*axis_->gear_ratio_inverse_;
+    gear_vel_estimate_rad_ = (*vel_estimate_.present()) * TWO_PI*axis_->gear_ratio_inverse_;
     gear_vel_estimate_rad_pu_q11_ = gear_vel_estimate_rad_ * axis_->speed_coeff_motor2encos;
 
   //  gear_vel_estimate_ = gear_vel_estimate_counts_ * GearboxOutputEncoder_cpr_inverse_;
@@ -962,33 +955,17 @@ bool Encoder::update() {
     (void)pos_cpr_last;
 
     pos_estimate_ = pos_estimate_counts_ / (float)config_.cpr;
-    pos_estimate_rad_  = (*pos_estimate_.present()) * 2.0f * M_PI;
+    pos_estimate_rad_  = (*pos_estimate_.present()) *TWO_PI;
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
     //// run encoder count interpolation
     int32_t corrected_enc = count_in_cpr_ - config_.offset;
-    // if we are stopped, make sure we don't randomly drift
-    if (snap_to_zero_vel || !config_.enable_phase_interpolation) {
-        interpolation_ = 0.5f;
-    // reset interpolation if encoder edge comes
-    // TODO: This isn't correct. At high velocities the first phase in this count may very well not be at the edge.
-    } else if (delta_enc > 0) {
-        interpolation_ = 0.0f;
-    } else if (delta_enc < 0) {
-        interpolation_ = 1.0f;
-    } else {
-        // Interpolate (predict) between encoder counts using vel_estimate,
-        interpolation_ += current_meas_period * vel_estimate_counts_;
-        // don't allow interpolation indicated position outside of [enc, enc+1)
-        if (interpolation_ > 1.0f) interpolation_ = 1.0f;
-        if (interpolation_ < 0.0f) interpolation_ = 0.0f;
-    }
-    interpolation_ = current_meas_period * vel_estimate_counts_;
-    float interpolated_enc = corrected_enc + interpolation_;
+ 
+    float interpolated_enc = corrected_enc;
 
     //// compute electrical phase
     //TODO avoid recomputing elec_rad_per_enc every time
-    float elec_rad_per_enc = axis_->motor_.config_.pole_pairs * 2 * M_PI * cpr_inverse_;
+    float elec_rad_per_enc = axis_->motor_.config_.pole_pairs * TWO_PI * cpr_inverse_;
     float ph = elec_rad_per_enc * (interpolated_enc - config_.offset_float);
     // ph = fmodf(ph, 2*M_PI);
 
@@ -996,8 +973,8 @@ bool Encoder::update() {
     pos_estimate_valid_ = true;
  
    if (is_ready_) {
-        phase_ = wrap_pm_pi(ph) * config_.direction;
-        phase_vel_ = (2*M_PI) * (*vel_estimate_.present())* axis_->motor_.config_.pole_pairs * config_.direction;
+        phase_ = wrap_pm_pi(ph);
+        phase_vel_ = (TWO_PI) * (*vel_estimate_.present())* axis_->motor_.config_.pole_pairs ;
     }
 
     return true;

@@ -58,8 +58,10 @@
 /* USER CODE BEGIN Includes */     
 #include "freertos_vars.h"
 
+#include "interface_uart.h"
 
-
+bool Flash_LoadConfig();
+bool Flash_Init(void);
 void start_uart_server(void);
 
 int odrive_main(void);

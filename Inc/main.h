@@ -81,7 +81,7 @@ void Error_Handler(void);
 
 /* Private define ------------------------------------------------------------*/
 #define TIM_1_8_CLOCK_HZ 170000000
-#define TIM_1_8_PERIOD_CLOCKS 3400 //2024-5-6  原来3500
+#define TIM_1_8_PERIOD_CLOCKS 4250 //2024-5-6  原来3500
 #define TIM_1_8_DEADTIME_CLOCKS 40
 #define TIM_APB1_CLOCK_HZ 85000000
 #define TIM_APB1_PERIOD_CLOCKS 4096

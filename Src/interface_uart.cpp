@@ -235,7 +235,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			int16_t target_pos  =  axis.encoder_.gearboxpos_rad_pu_q15_;
 			int16_t current_pos = axis.encoder_erro_;
 			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
-			int16_t current_vel =  axis.motor_.timing_log_[2];
+			int16_t current_vel =  axis.motor_.current_control_.foc_id_setpoint_;
 			int16_t target_cur =    axis.motor_.timing_log_[3];
 			int16_t current_cur =     axis.motor_.timing_log_[4];
 

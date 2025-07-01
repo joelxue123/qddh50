@@ -30,8 +30,11 @@
 #include "motorcontrol.h"
 #include "can.h"
 #include "stm32g4xx_hal_fdcan.h"
+#include "interface_uart.h"
 /* USER CODE BEGIN Includes */
 
+
+void sample_encoder(void ) ;
 /* USER CODE END Includes */
 
 /** @addtogroup MCSDK
@@ -174,7 +177,7 @@ static inline uint32_t get_current_msp(void) {
 }
 
 void update_msp_info(SystemStats_t* stats) {
-  extern uint32_t _estack;  // 从链接脚本获取栈顶
+
   
   // 更新MSP信息
   uint32_t current_msp = get_current_msp();
