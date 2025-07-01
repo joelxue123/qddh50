@@ -55,6 +55,7 @@ static const OD_Entry_t OD_List[] = {
     {0x200c, 0, OD_REAL32_RW, &axis.motor_.config_.peak_current},
     {0x200d, 0, OD_REAL32_RW, &axis.motor_.config_.nominal_current},
     {0x200e, 0, OD_REAL32_RW, &axis.motor_.config_.thermal_protection_time},
+    {0x200f, 0, OD_INT8_RW, &axis.motor_.config_.weakening_enable},
 
     
     // Main Encoder Parameters

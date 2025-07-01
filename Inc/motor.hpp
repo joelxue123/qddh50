@@ -98,8 +98,9 @@ public:
         float CURRENT2TORQUE_COEFF_NEGATIVE[NUM_LINEARITY_SEG]={1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};  // 负向电流-力矩系数
 
         bool R_wL_FF_enable = false; // Enable feedforwards for R*I and w*L*I terms
-        bool bEMF_FF_enable = false; // Enable feedforward for bEMF
+        bool weakening_enable = true; // Enable feedforward for bEMF
 
+     
         float I_bus_hard_min = -INFINITY;
         float I_bus_hard_max = INFINITY;
         // custom property setters
@@ -151,6 +152,8 @@ public:
         nominal_current_ = config_.nominal_current;
         protection_config_.I2T_THRESHOLD = peak_current_ * peak_current_*config_.thermal_protection_time; // I2t threshold in A^2*s
 
+        current_control_.nominal_current_sq_ = config_.current_lim * config_.current_lim;
+        current_control_.enable_flux_weakening_ = config_. weakening_enable;
 
     }
     void reset_current_control();
