@@ -959,14 +959,17 @@ bool Encoder::update() {
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
     //// run encoder count interpolation
-    int32_t corrected_enc = count_in_cpr_ - config_.offset;
- 
-    float interpolated_enc = corrected_enc;
+    int16_t corrected_enc = count_in_cpr_ - config_.offset;
+    int16_t elec_enc = corrected_enc * axis_->motor_.config_.pole_pairs;
+    
+    phase_q32_ = (int32_t)elec_enc <<16;
+
+    float interpolated_enc = elec_enc;
 
     //// compute electrical phase
     //TODO avoid recomputing elec_rad_per_enc every time
-    float elec_rad_per_enc = axis_->motor_.config_.pole_pairs * TWO_PI * cpr_inverse_;
-    float ph = elec_rad_per_enc * (interpolated_enc - config_.offset_float);
+    float elec_rad_per_enc = TWO_PI * cpr_inverse_;
+    float ph = elec_rad_per_enc * (interpolated_enc);
     // ph = fmodf(ph, 2*M_PI);
 
     vel_estimate_valid_ = true;

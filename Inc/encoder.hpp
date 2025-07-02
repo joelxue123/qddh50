@@ -95,6 +95,7 @@ public:
     int16_t gear_single_turn_abs_by_user_ = 0;
     float interpolation_ = 0.0f;
     OutputPort<float> phase_ = 0.0f;        // [count]
+    int32_t  phase_q32_ = 0; // [count]
     OutputPort<float> phase_vel_ = 0.0f; // [rad/s]
     float GearboxOutputEncoder_phase_ = 0.0f;        // [count]
     float pos_estimate_counts_ = 0.0f;  // [count]
