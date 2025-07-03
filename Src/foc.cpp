@@ -322,6 +322,7 @@ void FieldOrientedController::update(uint32_t timestamp) {
         Vdq_setpoint_ = Vdq_setpoint_src_.present();
         phase_ =  phase_src_.present();
         phase_vel_ = phase_vel_src_.present();
+        phase_q32_ = *phase_src_q32_;
 
         q_Idq_setpoint_[0] = Idq_setpoint_->first * CURRENT_TO_ADC_RATIO;
         q_Idq_setpoint_[1] = Idq_setpoint_->second * CURRENT_TO_ADC_RATIO;

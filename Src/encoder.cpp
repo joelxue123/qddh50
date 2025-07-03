@@ -350,6 +350,7 @@ bool Encoder::run_offset_calibration() {
         axis_->open_loop_controller_.phase_ = 0.0f;
         axis_->open_loop_controller_.phase_vel_ = 0.0f;
         axis_->open_loop_controller_.wrapped_enabled_ = false;
+        axis_->open_loop_controller_.enabled_ = true;
 
         config_.calib_scan_distance = 20.0f * M_PI; // [rad]
         config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
@@ -929,7 +930,13 @@ bool Encoder::update() {
     // discrete phase detector
     float delta_pos_counts = (float)(shadow_count_ - (int32_t)std::floor(pos_estimate_counts_));
     float delta_pos_cpr_counts = (float)(count_in_cpr_ - (int32_t)std::floor(pos_cpr_counts_));
-    delta_pos_cpr_counts = wrap_pm(delta_pos_cpr_counts, 0.5f * (float)(config_.cpr));
+        // ✅ 最简化版本
+    float half_cpr = (float)(config_.cpr>>1);
+    if (delta_pos_cpr_counts > half_cpr) {
+        delta_pos_cpr_counts -= (float)(config_.cpr);
+    } else if (delta_pos_cpr_counts < -half_cpr) {
+        delta_pos_cpr_counts += (float)(config_.cpr);
+    }
 
   //  float delta_pos_gear_counts = (float)(sencond_pos_abs_ - (int32_t)std::floor(gear_pos_cpr_counts_));
   //  delta_pos_gear_counts = wrap_pm(delta_pos_gear_counts, 0.5f * (float)(config_.GearboxOutputEncoder_cpr));
@@ -937,7 +944,13 @@ bool Encoder::update() {
     // pll feedback
     pos_estimate_counts_ += current_meas_period * pll_kp_ * delta_pos_counts;
     pos_cpr_counts_ += current_meas_period * pll_kp_ * delta_pos_cpr_counts;
-    pos_cpr_counts_ = fmodf_pos(pos_cpr_counts_, (float)(config_.cpr));
+    float cpr = config_.cpr;
+    while (pos_cpr_counts_ >= cpr) {
+        pos_cpr_counts_ -= cpr;
+    }
+    while (pos_cpr_counts_ < 0.0f) {
+        pos_cpr_counts_ += cpr;
+    }
 
   //  gear_pos_cpr_counts_ += current_meas_period * gear_pll_kp_ * delta_pos_gear_counts;
    // gear_pos_cpr_counts_ = fmodf_pos(gear_pos_cpr_counts_, (float)(config_.GearboxOutputEncoder_cpr));
@@ -954,7 +967,7 @@ bool Encoder::update() {
     float pos_cpr_last = pos_cpr_;
     (void)pos_cpr_last;
 
-    pos_estimate_ = pos_estimate_counts_ / (float)config_.cpr;
+    pos_estimate_ = pos_estimate_counts_  * cpr_inverse_;
     pos_estimate_rad_  = (*pos_estimate_.present()) *TWO_PI;
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
@@ -976,7 +989,7 @@ bool Encoder::update() {
     pos_estimate_valid_ = true;
  
    if (is_ready_) {
-        phase_ = wrap_pm_pi(ph);
+        phase_ = ph;
         phase_vel_ = (TWO_PI) * (*vel_estimate_.present())* axis_->motor_.config_.pole_pairs ;
     }
 

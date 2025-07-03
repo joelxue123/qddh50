@@ -9,6 +9,10 @@ void Oscilloscope::update() {
     int16_t trigger_threshold = trigger_threshold_;
     int16_t sample_data = data_src_ ? *data_src_ : 0.0f;
 
+    if (!enabled_) {
+        return; // If oscilloscope is not enabled, do nothing
+    }
+
     if (trigger_data < trigger_threshold) {
         ready_ = true;
     }

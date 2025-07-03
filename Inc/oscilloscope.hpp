@@ -45,6 +45,7 @@ public:
     uint16_t pos_ = 0;
     bool ready_ = false;
     bool capturing_ = false;
+    bool enabled_ = false; // Enable/disable oscilloscope capturing
 };
 
 #endif // __OSCILLOSCOPE_HPP

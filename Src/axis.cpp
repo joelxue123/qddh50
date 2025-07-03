@@ -458,6 +458,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     open_loop_controller_.target_voltage_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL ? 0.0f : lockin_config.current;
     open_loop_controller_.target_vel_ = 0;
     open_loop_controller_.total_distance_ = 0.0f;
+    open_loop_controller_.enabled_ = true;
 
     motor_.current_control_.enable_current_control_src_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL;
     motor_.current_control_.Idq_setpoint_src_.connect_to(&open_loop_controller_.Idq_setpoint_);
@@ -566,7 +567,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     if (!success || !remain_armed) {
         motor_.disarm();
     }
-
+    open_loop_controller_.enabled_ = false;
     return success;
 }
 
@@ -616,6 +617,7 @@ bool Axis::start_closed_loop_control() {
         // phase
         OutputPort<float>* phase_src =  &encoder_.phase_;
         motor_.current_control_.phase_src_.connect_to(phase_src);
+        motor_.current_control_.phase_src_q32_ = &encoder_.phase_q32_;
         // phase vel
         OutputPort<float>* phase_vel_src =  &encoder_.phase_vel_;
         motor_.phase_vel_src_.connect_to(phase_vel_src);

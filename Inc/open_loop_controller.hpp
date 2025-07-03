@@ -33,6 +33,8 @@ public:
     OutputPort<float> total_distance_ = 0.0f;
     float total_distance_wrapped_ = 0.0f; // [turns]
     float last_total_distance_wrapped_ = 0.0f; // [turns]
+
+    bool enabled_ = false;
 };
 
 #endif // __OPEN_LOOP_CONTROLLER_HPP

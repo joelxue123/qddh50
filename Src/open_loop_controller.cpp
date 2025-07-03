@@ -5,6 +5,12 @@
 
 
 void OpenLoopController::update(uint32_t timestamp) {
+
+    if(enabled_ == false)
+    {
+        return;
+    }
+    
     auto [prev_Id, prev_Iq] = Idq_setpoint_.previous().value_or(float2D{0.0f, 0.0f});
     auto [prev_Vd, prev_Vq] = Vdq_setpoint_.previous().value_or(float2D{0.0f, 0.0f});
     float phase = phase_.previous().value_or(initial_phase_);

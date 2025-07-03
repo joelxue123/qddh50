@@ -44,6 +44,10 @@ public:
     InputPort<float> phase_src_;
     InputPort<float> phase_vel_src_;
 
+    int32_t *phase_src_q32_ = nullptr; // [rad] pointer to the phase value in Q31 format, used for the phase compensation
+    int32_t phase_q32_ = 0;
+
+
     // These values are set atomically by the update() function and read by the
     // calculate() function in an interrupt context.
     uint32_t ctrl_timestamp_; // [HCLK ticks]

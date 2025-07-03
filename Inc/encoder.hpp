@@ -113,7 +113,7 @@ public:
     float spi_error_rate_ = 0.0f;
 
     int16_t sector_ = 0;
-    uint16_t motor_pos_in_sector_ = 0;
+    int16_t motor_pos_in_sector_ = 0;
     int32_t hybrid_position_ = 0;
 
     OutputPort<float> pos_estimate_ = 0.0f; // [turn]
