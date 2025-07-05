@@ -110,6 +110,9 @@ public:
    float voltage_target_filter_ = 0;
    float voltage_amplitude_filter_ = 0;
 
+   float iq_ = 0;
+   float id_ = 0;
+
 };
 
 #endif // __FOC_HPP

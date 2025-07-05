@@ -34,7 +34,7 @@ uint8_t calcCRC(uint8_t* buffer, uint8_t length) {
 /* Private defines ------------------------------------------------------------*/
 
 /* @brief The float number 1.0 equal to 32768 ; represents the vector from center to an angle of the hexagon. */
-#define    OVM_ONE_POINT_ZERO     ((int32_t)32768)
+#define    OVM_ONE_POINT_ZERO     ((int32_t)32112)
 #define    OVM_GAIN_ARRAY_SIZE    ((int32_t)192)
 #define    OVM_GAMMA_ARRAY_SIZE   ((int32_t)100)
 #define    OVM_GAMMA_ARRAY_OFFSET ((int32_t)92)
@@ -314,8 +314,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t2 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t1 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t2 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t1 = (float)vector_time.T1 *  0.00003051757f;
+            t2 = (float)vector_time.T2 *  0.00003051757f;
             // PWM timings
             *tC = (1.0f - t1 - t2) * 0.5f;
             *tB = *tC + t2;
@@ -332,8 +332,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t3 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t2 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t3 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t2 = (float)vector_time.T1 *  0.00003051757f;
+            t3 = (float)vector_time.T2 *  0.00003051757f;
 
             // PWM timings
             *tC = (1.0f - t2 - t3) * 0.5f;
@@ -351,8 +351,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t4 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t3 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t4 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t3 = (float)vector_time.T1 *  0.00003051757f;
+            t4 = (float)vector_time.T2 *  0.00003051757f;
             // PWM timings
             *tA = (1.0f - t3 - t4) * 0.5f;
             *tC = *tA + t4;
@@ -369,8 +369,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t5 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t4 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t5 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t4 = (float)vector_time.T1 *  0.00003051757f;
+            t5 = (float)vector_time.T2 *  0.00003051757f;
             // PWM timings
             *tA = (1.0f - t4 - t5) * 0.5f;
             *tB = *tA + t4;
@@ -387,8 +387,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t6 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t5 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t6 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t5 = (float)vector_time.T1 *  0.00003051757f;
+            t6 = (float)vector_time.T2 *  0.00003051757f;
 
             // PWM timings
             *tB = (1.0f - t5 - t6) * 0.5f;
@@ -406,8 +406,8 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
             vector_time.T2 = (int32_t)(t1 * 32768.0f);
             vector_time = PWMC_RecalcT1T2_OVM(vector_time, ovm_mode_flag, gama);
 
-            t6 = (float)vector_time.T1 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
-            t1 = (float)vector_time.T2 * VOLTAGE_LIMIT_FACTOR * 0.00003051757f;
+            t6 = (float)vector_time.T1 * 0.00003051757f;
+            t1 = (float)vector_time.T2 * 0.00003051757f;
             // PWM timings
             *tB = (1.0f - t6 - t1) * 0.5f;
             *tC = *tB + t6;

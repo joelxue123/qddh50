@@ -44,13 +44,6 @@ ODriveIntf::MotorIntf::Error AlphaBetaFrameController::get_output(
     }
     *sector = local_sector;    
 
-    const float max_duty = 0.98f;  // 95% 最大占空比
-    const float min_duty = 0.02f;  // 5% 最小占空比
-    
-    tA = std::clamp(tA, min_duty, max_duty);
-    tB = std::clamp(tB, min_duty, max_duty);
-    tC = std::clamp(tC, min_duty, max_duty);
-
 
     pwm_timings[0] = tA;
     pwm_timings[1] = tB;
@@ -204,11 +197,11 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             float vq_approx = final_v_q_;
 
                 // 2. 计算电压幅值 √(Vd² + Vq²)
-            float voltage_amplitude = MCM_Sqrt((vd_approx * vd_approx + vq_approx * vq_approx) * (1<<20))*0.0009765625f;
+            float voltage_amplitude = MCM_Sqrt((vd_approx * vd_approx + vq_approx * vq_approx) * (1<<16))*0.00390625f;
                     // 3. 计算目标电压 (90%的最大线电压)
             float max_line_voltage = vbus_voltage * INV_SQRT3;
-            voltage_target_filter_ += 0.01f*( max_line_voltage * 0.9f - voltage_target_filter_);
-            voltage_amplitude_filter_ += 0.01f*( voltage_amplitude - voltage_amplitude_filter_);
+            voltage_target_filter_ += 0.05f*( max_line_voltage * 0.95f - voltage_target_filter_);
+            voltage_amplitude_filter_ += 0.05f*( voltage_amplitude - voltage_amplitude_filter_);
             // 4. 计算电压误差f
             float voltage_error = voltage_target_filter_ - voltage_amplitude_filter_;
                 // 5. PI控制器计算Id补偿
@@ -232,7 +225,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             
             // 8. 计算可用Iq（电流圆限制）
             float iq_sq_available = nominal_current_sq_ - Id_setpoint * Id_setpoint;
-            float iq_max_available = MCM_Sqrt(std::max(0.0f, iq_sq_available) * (1<<20))*0.0009765625f;
+            float iq_max_available = MCM_Sqrt(std::max(0.0f, iq_sq_available) * (1<<16))*0.00390625f;
             // 9. 限制Iq参考值
             Iq_setpoint = std::clamp(Iq_setpoint, -iq_max_available, iq_max_available);
             
@@ -251,6 +244,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         float ilim = motor_->effective_current_lim();
         Id_setpoint = std::clamp(Id_setpoint, -ilim, ilim);
         Iq_setpoint = std::clamp(Iq_setpoint, -ilim, ilim);
+        iq_ = Iq_setpoint;
+        id_ = Id_setpoint;
 
         float Ierr_d = Id_setpoint - Idq->first;
         float Ierr_q = Iq_setpoint - Idq->second;
@@ -260,11 +255,11 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
 
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
-        new_sqrt_qd_v_ = 32768.f / MCM_Sqrt(int32_t(new_square_qd * (1<<30)));  
+        new_sqrt_qd_v_ = 8192.f / MCM_Sqrt(int32_t(new_square_qd * (1<<26)));  
         
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 1.1f * sqrt3_by_2 * 1.0f * new_sqrt_qd_v_;
+        float mod_scalefactor = 1.1f * sqrt3_by_2 *  new_sqrt_qd_v_;
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;
