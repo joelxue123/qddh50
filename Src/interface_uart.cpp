@@ -234,10 +234,10 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			
 			int16_t target_pos  =  axis.encoder_.gearboxpos_rad_pu_q15_;
 			int16_t current_pos = axis.encoder_erro_;
-			int16_t target_vel =   *axis.encoder_.vel_estimate_.any() ;
-			int16_t current_vel =  axis.motor_.current_control_.foc_id_setpoint_;
-			int16_t target_cur =    axis.motor_.current_control_.iq_;
-			int16_t current_cur =     axis.motor_.current_control_.id_;
+			int16_t target_vel =    axis.motor_.current_meas_.Q16_phA ;
+			int16_t current_vel =   axis.motor_.current_meas_.Q16_phB;
+			int16_t target_cur =     axis.motor_.current_meas_.Q16_phB;
+			int16_t current_cur =      axis.motor_.current_meas_.Q16_phC;
 
 			int16_t temp = axis.fet_thermistor_.temperature_;//vbus_voltage;
 			uint16_t erro = axis.error_;

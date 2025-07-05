@@ -259,7 +259,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         
         // Vector modulation saturation, lock integrator if saturated
         // TODO make maximum modulation configurable
-        float mod_scalefactor = 1.1f * sqrt3_by_2 *  new_sqrt_qd_v_;
+        float mod_scalefactor = 0.85f * sqrt3_by_2 *  new_sqrt_qd_v_;
         if (mod_scalefactor < 1.0f) {
             mod_d *= mod_scalefactor;
             mod_q *= mod_scalefactor;

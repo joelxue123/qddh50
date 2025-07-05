@@ -568,55 +568,74 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.check_for_current_saturation(adc1_raw);
     axis.motor_.check_for_current_saturation(adc2_raw);
 
-   // 获取校准后的原始电流值
-    int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
-    int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
-    int32_t phC_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC;
-
-    // 保存原始值用于调试
-    axis.motor_.current_meas_.Q16_phA_raw = phA_calibrated;
-    axis.motor_.current_meas_.Q16_phB_raw = phB_calibrated;
-    axis.motor_.current_meas_.Q16_phC_raw = phC_calibrated;
 
     // 根据扇区选择电流采样策略（参考ST的R3_2_GetPhaseCurrents实现）
-    uint8_t sector = axis.motor_.current_sector_;  // 假设这个变量存储当前扇区
-
-    switch (sector) {
+    uint8_t current_sector = axis.motor_.current_sector_;  // 假设这个变量存储当前扇区
+    switch (current_sector) {
         case 4:
         case 5:
+        {
             // 扇区4,5: C相电流采样窗口小，使用A相和B相采样
+            int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
+            int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
             axis.motor_.current_meas_.Q16_phB = phB_calibrated;
-            axis.motor_.current_meas_.Q16_phC = -(axis.motor_.current_meas_.Q16_phA + axis.motor_.current_meas_.Q16_phB);
+            axis.motor_.current_meas_.Q16_phC = -(phA_calibrated + phB_calibrated);
+            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
+        }
             break;
 
         case 6:
         case 1:
+        {
             // 扇区6,1: A相电流采样窗口小，使用B相和C相采样
+            int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phC_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phB = phB_calibrated;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
-            axis.motor_.current_meas_.Q16_phA = -(axis.motor_.current_meas_.Q16_phB + axis.motor_.current_meas_.Q16_phC);
+            axis.motor_.current_meas_.Q16_phA = -(phB_calibrated + phC_calibrated);
+            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值    
+        }      
             break;
         case 2:
         case 3:
+        {
             // 扇区2,3: B相电流采样窗口小，使用A相和C相采样
+            int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
+            int32_t phC_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
-            axis.motor_.current_meas_.Q16_phB = -(axis.motor_.current_meas_.Q16_phA + axis.motor_.current_meas_.Q16_phC);
+            axis.motor_.current_meas_.Q16_phB = -(phA_calibrated + phC_calibrated);
+            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phC_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
+        }
             break;
 
         default:
-            // 默认情况：使用A相和B相，重构C相
-            axis.motor_.current_meas_.Q16_phA = phA_calibrated;
-            axis.motor_.current_meas_.Q16_phB = phB_calibrated;
-            axis.motor_.current_meas_.Q16_phC = -(axis.motor_.current_meas_.Q16_phA + axis.motor_.current_meas_.Q16_phB);
+        {
+
+            axis.motor_.current_meas_.Q16_phA = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB = adc1_raw -axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phC = adc2_raw2 -axis.motor_.DC_calib_.Q16_phC;
+            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw   - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
+        }
             break;
     }
 
+    // 记录原始电流测量值,用于调试
+    LL_TIM_SetTriggerOutput(TIM1, LL_TIM_TRGO_RESET);
+
     // 转换为浮点数
     axis.motor_.current_meas_.phA = (float)axis.motor_.current_meas_.Q16_phA * CURRENT_SCALE_FACTOR;
-    axis.motor_.current_meas_.phB = (float)axis.motor_.current_meas_.Q16_phB * CURRENT_SCALE_FACTOR;
-    axis.motor_.current_meas_.phC = (float)axis.motor_.current_meas_.Q16_phC * CURRENT_SCALE_FACTOR;
+    axis.motor_.current_meas_.phB = (float)axis.motor_.current_meas_.Q16_phB* CURRENT_SCALE_FACTOR;
+    axis.motor_.current_meas_.phC = (float)axis.motor_.current_meas_.Q16_phC* CURRENT_SCALE_FACTOR;
     
     axis.motor_.timing_log_[1] = TIM1->CNT;
 
@@ -636,6 +655,97 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     
     axis.motor_.pwm_update_cb(timestamp + TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1));
 
+// 在PWM更新时调用这个函数
+    // 根据扇区和占空比确定最佳ADC配置
+    //axis.motor_.current_sector_ = 5;
+
+        // 1. 停止当前的注入转换
+    ADC1->CR |= ADC_CR_JADSTP;
+    ADC2->CR |= ADC_CR_JADSTP;
+    
+    // 2. 等待转换停止
+    while(ADC1->CR & ADC_CR_JADSTP);
+    while(ADC2->CR & ADC_CR_JADSTP);
+
+    uint8_t next_sector = axis.motor_.current_sector_;
+    switch (next_sector) {
+        case 1:
+        case 6:
+                // 重新配置ADC
+                ADC1->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x06 << 9) |                    // B相(通道6)
+                    (0x0UL << ADC_JSQR_JL_Pos)
+                );
+                ADC2->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x08 << 9) | (0X07 <<15) |               // C相(通道8)
+                    (0x1UL << ADC_JSQR_JL_Pos)
+                );
+
+            break;
+            
+        case 2:
+        case 3:
+            // 扇区2,3: B相占空比可能很小
+            // B相窗口太小，使用A相和C相
+            ADC1->JSQR = (uint32_t)(
+                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                (0x08 << 9) |                    // C相(通道8)
+                (0x0UL << ADC_JSQR_JL_Pos)       // 1个转换
+            );
+            ADC2->JSQR = (uint32_t)(
+                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                (0x07 << 9) |    (0X06 <<15) |             // A相(通道7)
+                (0x1UL << ADC_JSQR_JL_Pos)       // 1个转换
+            );
+            break;
+        case 4:
+        case 5:
+                // C相窗口太小，使用A相和B相
+                ADC1->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x06 << 9) |                    // B相(通道6)
+                    (0x0UL << ADC_JSQR_JL_Pos)       // 1个转换
+                );
+                ADC2->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x07 << 9) |    (0X08 <<15) |                  // A相(通道7)
+                    (0x1UL << ADC_JSQR_JL_Pos)       // 1个转换
+                );
+            break;
+
+        default:
+                    // 3. 配置注入序列
+            ADC2->JSQR = (uint32_t)(
+                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                (0x07 << 9) | (0X08 <<15) |
+                (0x1UL << ADC_JSQR_JL_Pos)
+            );
+            
+            // 3. 配置注入序列
+            ADC1->JSQR = (uint32_t)(
+                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                (0x06 << 9) |
+                (0x0UL << ADC_JSQR_JL_Pos)
+            );
+        
+            break;
+    }
+
+
+    // 4. 重新启动注入转换
+    ADC1->CR |= ADC_CR_JADSTART;
+    ADC2->CR |= ADC_CR_JADSTART;
+    LL_TIM_SetTriggerOutput(TIM1, LL_TIM_TRGO_OC4REF);
 
     axis.motor_.timing_log_[4] = TIM1->CNT;
 
