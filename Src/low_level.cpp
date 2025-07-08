@@ -578,9 +578,10 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
             // 扇区4,5: C相电流采样窗口小，使用A相和B相采样
             int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
             int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phC_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
-            axis.motor_.current_meas_.Q16_phB = phB_calibrated;
-            axis.motor_.current_meas_.Q16_phC = -(phA_calibrated + phB_calibrated);
+            axis.motor_.current_meas_.Q16_phB = phB_calibrated * 1.02f;
+            axis.motor_.current_meas_.Q16_phC = phC_calibrated;//-(phA_calibrated + phB_calibrated);
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
@@ -593,7 +594,8 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
             // 扇区6,1: A相电流采样窗口小，使用B相和C相采样
             int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
             int32_t phC_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phC;
-            axis.motor_.current_meas_.Q16_phB = phB_calibrated;
+            int32_t phA_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phA;
+            axis.motor_.current_meas_.Q16_phB = phB_calibrated * 1.02f;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
             axis.motor_.current_meas_.Q16_phA = -(phB_calibrated + phC_calibrated);
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phA;
@@ -607,9 +609,10 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
             // 扇区2,3: B相电流采样窗口小，使用A相和C相采样
             int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
             int32_t phC_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phC;
+            int32_t phB_calibrated =  adc2_raw2 - axis.motor_.DC_calib_.Q16_phB;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
-            axis.motor_.current_meas_.Q16_phB = -(phA_calibrated + phC_calibrated);
+            axis.motor_.current_meas_.Q16_phB =  -(phA_calibrated + phC_calibrated);
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
@@ -656,17 +659,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.pwm_update_cb(timestamp + TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1));
 
 // 在PWM更新时调用这个函数
-    // 根据扇区和占空比确定最佳ADC配置
-    //axis.motor_.current_sector_ = 5;
-
-        // 1. 停止当前的注入转换
-    ADC1->CR |= ADC_CR_JADSTP;
-    ADC2->CR |= ADC_CR_JADSTP;
-    
-    // 2. 等待转换停止
-    while(ADC1->CR & ADC_CR_JADSTP);
-    while(ADC2->CR & ADC_CR_JADSTP);
-
+   
     uint8_t next_sector = axis.motor_.current_sector_;
     switch (next_sector) {
         case 1:
@@ -742,9 +735,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     }
 
 
-    // 4. 重新启动注入转换
-    ADC1->CR |= ADC_CR_JADSTART;
-    ADC2->CR |= ADC_CR_JADSTART;
+
     LL_TIM_SetTriggerOutput(TIM1, LL_TIM_TRGO_OC4REF);
 
     axis.motor_.timing_log_[4] = TIM1->CNT;

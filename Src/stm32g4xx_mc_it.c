@@ -86,14 +86,6 @@ void ADC1_2_IRQHandler(void)
     LL_ADC_ClearFlag_JEOS(ADC1);
     LL_ADC_ClearFlag_JEOS(ADC2);
 
-  /* Highfrequency task */
-  (void)TSK_HighFrequencyTask();
-
-
-  LL_TIM_SetTriggerOutput(TIM1, LL_TIM_TRGO_OC4REF);
-
-
-
 
   pwm_trig_adc_cb(ADC1,0);
     /* Configure ADC2 JSQR directly */
