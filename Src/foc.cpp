@@ -256,20 +256,17 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
         
-        const float max_mod = 1.15f * sqrt3_by_2 ; // Maximum modulation voltage
-        float square_limit = max_mod * max_mod;
-        const float max_vd = max_mod *0.3f;
-        float max_vd_sq = max_vd * max_vd;
 
-        if (new_square_qd > square_limit) {
+
+        if (new_square_qd > SQUARE_LIMIT) {
             // Saturate the modulation
             
-            if(mod_d  * mod_d > max_vd_sq)
+            if(mod_d  * mod_d > MAX_VD_SQUARE)
             {           
-                mod_d = std::clamp(mod_d, -max_vd, max_vd);  
+                mod_d = std::clamp(mod_d, -MAX_VD, MAX_VD);  
             }
             
-            float remain_square = square_limit - mod_d * mod_d;
+            float remain_square = SQUARE_LIMIT - mod_d * mod_d;
 
             if(remain_square > 0)
             {

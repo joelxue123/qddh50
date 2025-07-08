@@ -113,6 +113,16 @@ public:
    float iq_ = 0;
    float id_ = 0;
 
+static constexpr float sqrt3_by_2 = 0.86602540378f;
+    // 电压调制相关常量
+    static constexpr float MAX_MODULATION = 1.15f * sqrt3_by_2;  // ≈ 0.995
+    static constexpr float SQUARE_LIMIT = MAX_MODULATION * MAX_MODULATION;
+    
+    // Vd优先分配策略的常量
+    static constexpr float MAX_VD_RATIO = 0.6f;  // 60%给Vd，比0.3f更合理
+    static constexpr float MAX_VD = MAX_MODULATION * MAX_VD_RATIO;
+    static constexpr float MAX_VD_SQUARE = MAX_VD * MAX_VD;
+
 };
 
 #endif // __FOC_HPP
