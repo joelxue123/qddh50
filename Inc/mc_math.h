@@ -138,6 +138,7 @@ Trig_Components MCM_Trig_Functions(int16_t hAngle);
   * @retval int32_t Square root of Input (0 if Input<0).
   */
 int32_t MCM_Sqrt(int32_t wInput);
+int16_t MCM_Atan2_Safe(int32_t y, int32_t x);
 
 /**
   * @brief  Sqrt table used by Circle Limitation function
@@ -320,7 +321,7 @@ static inline int16_t MCM_Modulus(int16_t alpha, int16_t beta)
   *         wBemf_beta_est estimated Bemf beta on the stator reference frame.
   * @retval int16_t rotor electrical angle (s16degrees).
   */
-static inline int16_t MCM_PhaseComputation(int32_t wBemf_alfa_est, int32_t wBemf_beta_est)
+ inline int16_t MCM_PhaseComputation(int32_t wBemf_alfa_est, int32_t wBemf_beta_est)
 {
 
   /* Configure and call to CORDIC */

@@ -33,9 +33,12 @@ public:
             std::optional<float2D>* mod_alpha_beta,
             std::optional<float>* ibus) final;
 
+    float calculate_linear_compensation_factor(float sector_angle_deg);
+    void abc_sign_calculation(float phase , float *a, float *b, float *c);
+
     // Config - these values are set while this controller is inactive
     std::optional<float2D> pi_gains_; // [V/A, V/As] should be auto set after resistance and inductance measurement
-    float I_measured_report_filter_k_ = 1.0f;
+    float I_measured_report_filter_k_ = 0.5f;
 
     // Inputs
     bool enable_current_control_src_ = false;
@@ -113,7 +116,7 @@ public:
    float iq_ = 0;
    float id_ = 0;
 
-static constexpr float sqrt3_by_2 = 0.86602540378f;
+    static constexpr float sqrt3_by_2 = 0.86602540378f;
     // 电压调制相关常量
     static constexpr float MAX_MODULATION = 1.15f * sqrt3_by_2;  // ≈ 0.995
     static constexpr float SQUARE_LIMIT = MAX_MODULATION * MAX_MODULATION;
@@ -122,6 +125,7 @@ static constexpr float sqrt3_by_2 = 0.86602540378f;
     static constexpr float MAX_VD_RATIO = 0.6f;  // 60%给Vd，比0.3f更合理
     static constexpr float MAX_VD = MAX_MODULATION * MAX_VD_RATIO;
     static constexpr float MAX_VD_SQUARE = MAX_VD * MAX_VD;
+
 
 };
 

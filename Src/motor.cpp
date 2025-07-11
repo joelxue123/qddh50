@@ -183,10 +183,31 @@ Motor::Motor(const MotorHardwareConfig_t& hw_config,
  */
 void Motor::apply_pwm_timings(uint16_t timings[3], bool tentative) {
 
+   const float MIN_DUTY_PERCENT = 0.01f;   // 最小占空比 1%
+    const float MAX_DUTY_PERCENT = 0.99f;  // 最大占空比 99%
+    const uint16_t PERIOD_CLOCKS = TIM_1_8_PERIOD_CLOCKS;
+    
+    // 计算限制值
+    uint16_t min_timing = (uint16_t)(PERIOD_CLOCKS * MIN_DUTY_PERCENT);
+    uint16_t max_timing = (uint16_t)(PERIOD_CLOCKS * MAX_DUTY_PERCENT);
+
+    // 限制每个相的timing值
+    uint16_t limited_timings[3];
+    for (int i = 0; i < 3; i++) {
+        if (timings[i] < min_timing) {
+            limited_timings[i] = min_timing;
+        } else if (timings[i] > max_timing) {
+            limited_timings[i] = max_timing;
+        } else {
+            limited_timings[i] = timings[i];
+        }
+    }
+
+
     (void)tentative;
-    hw_config_.timer->CCR1 = timings[1];
-    hw_config_.timer->CCR2 = timings[0];
-    hw_config_.timer->CCR3 = timings[2];
+    hw_config_.timer->CCR1 = limited_timings[1];
+    hw_config_.timer->CCR2 = limited_timings[0];
+    hw_config_.timer->CCR3 = limited_timings[2];
 
     if (armed_state_ == ARMED_STATE_WAITING_FOR_TIMINGS) {
         // timings were just loaded into the timer registers
@@ -1124,9 +1145,9 @@ void Motor::pwm_update_cb(uint32_t output_timestamp) {
    // Apply control law to calculate PWM duty cycles
     if (is_armed_ && control_law_status == ODriveIntf::MotorIntf::ERROR_NONE) {
         uint16_t next_timings[] = {
-            (uint16_t)(pwm_timings[0] * (float)TIM_1_8_PERIOD_CLOCKS),
-            (uint16_t)(pwm_timings[1] * (float)TIM_1_8_PERIOD_CLOCKS),
-            (uint16_t)(pwm_timings[2] * (float)TIM_1_8_PERIOD_CLOCKS)
+            (uint16_t)(pwm_timings[0] * (float)TIM_1_8_PERIOD_CLOCKS + Aphase_deadtime_compensation_),
+            (uint16_t)(pwm_timings[1] * (float)TIM_1_8_PERIOD_CLOCKS + Bphase_deadtime_compensation_),
+            (uint16_t)(pwm_timings[2] * (float)TIM_1_8_PERIOD_CLOCKS + Cphase_deadtime_compensation_)
         };
         apply_pwm_timings(next_timings, false);
     } else if (is_armed_) {

@@ -301,11 +301,11 @@ __weak Trig_Components MCM_Trig_Functions(int16_t hAngle)
   /* MISRAC2012-violation Rule 19.2. The union keyword should not be used.
    * If this rule is not followed, the kinds of behavior that need to be determined
    * are:
-   * Padding �? how much padding is inserted at the end of the union;
-   * Alignment �? how are members of any structures within the union aligned;
-   * Endianness �? is the most significant byte of a word stored at the lowest or
+   * Padding �? how much padding is inserted at the end of the union;
+   * Alignment �? how are members of any structures within the union aligned;
+   * Endianness �? is the most significant byte of a word stored at the lowest or
    *              highest memory address;
-   * Bit-order �? how are bits numbered within bytes and how are bits allocated to
+   * Bit-order �? how are bits numbered within bytes and how are bits allocated to
    *             bit fields.
    * Low. Use of union (u32toi16x2). */
   //cstat -MISRAC2012-Rule-19.2
@@ -315,14 +315,14 @@ __weak Trig_Components MCM_Trig_Functions(int16_t hAngle)
   } CosSin;
   //cstat +MISRAC2012-Rule-19.2
   /* Configure CORDIC */
-  /* Misra  violation Rule 11.4 A�Conversion�should�not�be�performed�between�a�?
+  /* Misra  violation Rule 11.4 A�Conversion�should�not�be�performed�between�a�?
    * pointer�to�object and an integer type */
   WRITE_REG(CORDIC->CSR, CORDIC_CONFIG_COSINE);
-  /* Misra  violation Rule�?11.4 A�Conversion�should�not�be�performed�between�a
+  /* Misra  violation Rule�?11.4 A�Conversion�should�not�be�performed�between�a
    * pointer�to�object and an integer type */
   LL_CORDIC_WriteData(CORDIC, ((uint32_t)0x7FFF0000) + ((uint32_t)hAngle));
   /* Read angle */
-  /* Misra  violation Rule�?11.4 A�Conversion�should�not�be�performed between�a
+  /* Misra  violation Rule�?11.4 A�Conversion�should�not�be�performed between�a
    * pointer�to object and an integer type */
   CosSin.CordicRdata = LL_CORDIC_ReadData(CORDIC);
   return (CosSin.Components); //cstat !UNION-type-punning
@@ -370,6 +370,7 @@ __weak int32_t MCM_Sqrt(int32_t wInput)
   return (wtemprootnew);
 }
 
+
 /**
   * @brief  This function codify a floating point number into the relative 32bit integer.
   * @param  float Floating point number to be coded.
@@ -381,6 +382,52 @@ __weak uint32_t MCM_floatToIntBit( float_t x ) //cstat !MISRAC2012-Dir-4.6_a
   pInt = (uint32_t *)(&x); //cstat !MISRAC2012-Rule-11.3
   return (*pInt);
 }
+
+/**
+  * @brief  This function calculates the arctangent of y/x using CORDIC hardware
+  * @param  x: X component in q1.31 format (32-bit signed integer)
+  * @param  y: Y component in q1.31 format (32-bit signed integer) 
+  * @retval Angle in q1.15 format (16-bit signed integer), range [-π, +π]
+  */
+__weak int16_t MCM_Atan2_Safe(int32_t y, int32_t x)
+{
+    // 检查输入值
+    if (x == 0 && y == 0) {
+        return 0;  // 未定义情况，返回0
+    }
+    
+    // 禁用中断确保原子操作
+    __disable_irq();
+    
+    uint32_t timeout = 10000;  // 超时保护
+    int16_t result = 0;
+    
+    
+    // 配置CORDIC为相位计算模式
+    WRITE_REG(CORDIC->CSR, CORDIC_CONFIG_PHASE);
+    
+    // 写入X和Y数据 (注意：CORDIC期望X在前，Y在后)
+    LL_CORDIC_WriteData(CORDIC, (uint32_t)x);
+    LL_CORDIC_WriteData(CORDIC, (uint32_t)y);
+    
+    // *** 关键：等待计算完成 ***
+    while(LL_CORDIC_IsActiveFlag_RRDY(CORDIC) == 0U && timeout > 0) {
+        timeout--;
+    }
+    
+    if (timeout > 0) {
+        // 读取计算结果并转换为16位
+        uint32_t raw_result = LL_CORDIC_ReadData(CORDIC);
+        result = (int16_t)(raw_result >> 16U);  // 取高16位
+    } else {
+        // 超时错误，返回0
+        result = 0;
+    }
+    
+    __enable_irq();
+    return result;
+}
+
 
 /**
   * @}

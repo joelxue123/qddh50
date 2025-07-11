@@ -868,6 +868,15 @@ bool Encoder::update() {
                 first_init_cnt_ --;
                 GearboxOutputEncoder_count_in_cpr_ = gear_single_turn_abs_after_calibration;
                 GearboxOutputEncoder_turns_ = 0;
+                            // 添加速度估计初始化
+   
+            
+            // 初始化PLL状态
+                count_in_cpr_ = pos_abs_latched;
+                pos_estimate_counts_ = (float)shadow_count_;
+                pos_cpr_counts_ = (float)count_in_cpr_;
+                delta_enc = 0;
+
             }
 
             gear_delta_enc =  gear_single_turn_abs_after_calibration - GearboxOutputEncoder_count_in_cpr_; //LATCH

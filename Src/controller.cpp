@@ -140,6 +140,17 @@ bool Controller::update() {
         return false;
     }
 
+    pos_setpoint_ = axis_->position_coeff_encos2motor * pos_setpoint_pu_q15_ ;
+    vel_setpoint_ = axis_->speed_coeff_encos2motor * vel_setpoint_pu_q11_ ;
+
+    if( true ==  axis_->motor_.using_old_torque_constant_)
+    {
+        input_torque_ = 0.01f * input_torque_pu_q11_;
+    }
+    else
+    {
+        input_torque_ = axis_->current_coeff_encos2motor * input_torque_pu_q11_;
+    }
 
     if( CONTROL_MODE_PVT_CONTROL == config_.control_mode )
     {
@@ -150,17 +161,7 @@ bool Controller::update() {
         kp_ = kp;
         kd_ = kd;
         
-        pos_setpoint_ = axis_->position_coeff_encos2motor * pos_setpoint_pu_q15_ ;
-        vel_setpoint_ = axis_->speed_coeff_encos2motor * vel_setpoint_pu_q11_ ;
 
-        if( true ==  axis_->motor_.using_old_torque_constant_)
-        {
-            input_torque_ = 0.01f * input_torque_pu_q11_;
-        }
-        else
-        {
-            input_torque_ = axis_->current_coeff_encos2motor * input_torque_pu_q11_;
-        }
 
 
         torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_));
@@ -275,6 +276,7 @@ bool Controller::update() {
 
     // Check for overspeed fault (done in this module (controller) for cohesion with vel_lim)
     if (config_.enable_overspeed_error) {  // 0.0f to disable
+    
         if (!vel_estimate.has_value()) {
             set_error(ERROR_INVALID_ESTIMATE);
             return false;

@@ -5,6 +5,7 @@
 #include "utils.hpp"
 #include "main.h"
 #include "motor.hpp"
+#include "mc_math.h"
 
 ODriveIntf::MotorIntf::Error AlphaBetaFrameController::on_measurement(
             std::optional<float> vbus_voltage,
@@ -74,6 +75,65 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::on_measurement(
 
     return ODriveIntf::MotorIntf::ERROR_NONE;
 }
+// 新增：计算30°±3°范围内的线性补偿因子
+float FieldOrientedController::calculate_linear_compensation_factor(float sector_angle_deg) {
+    const float COMPENSATION_CENTER_DEG = 0.166666f * M_PI;  // 扇区中心30°
+    const float COMPENSATION_RANGE_DEG = 0.0824f;     // ±5°范围
+
+    float angle_diff = sector_angle_deg - COMPENSATION_CENTER_DEG;
+    
+    float compensation_factor = 0.0f;
+
+    compensation_factor = angle_diff / COMPENSATION_RANGE_DEG;
+
+    if(compensation_factor < -1.0f) {
+        compensation_factor = -1.0f;  // 限制在-1到1之间
+    } else if (compensation_factor > 1.0f) {
+        compensation_factor = 1.0f;
+    }
+       
+    return  compensation_factor;
+
+}
+
+void FieldOrientedController::abc_sign_calculation(float phase , float *a, float *b, float *c)
+{
+    if(phase > 0 && phase <= 0.333333f*M_PI){
+       *a = 1;
+       *b = calculate_linear_compensation_factor(phase);
+       *c = -1;
+    }
+    else if(phase > 0.333333f*M_PI && phase <= 0.666666f*M_PI){
+       *a = -1.0f*calculate_linear_compensation_factor(phase - 0.333333f*M_PI);
+       *b = 1;
+       *c = -1;
+    }
+    else if(phase > 0.6666666f*M_PI && phase <= M_PI){
+       *a = -1;
+       *b = 1;
+       *c = calculate_linear_compensation_factor(phase - 0.6666666f*M_PI);
+    }
+    else if(phase > M_PI && phase <= 1.333333f*M_PI){
+       *a = -1;
+       *b = -1.0f*calculate_linear_compensation_factor(phase - M_PI);
+       *c = 1;
+    }
+    else if(phase > 1.333333f*M_PI && phase <= 1.66666f*M_PI){
+       *a = calculate_linear_compensation_factor(phase - 1.333333f*M_PI);
+       *b = -1;
+       *c = 1;
+    }
+    else if (phase > 1.6666666f*M_PI && phase <= 2*M_PI){
+       *a = 1;
+       *b = -1;
+       *c = -1.0f*calculate_linear_compensation_factor(phase - 1.6666666f*M_PI);
+    }
+    else{
+       *a = 0;
+       *b = 0;
+       *c = 0;
+    }
+}
 
 ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         uint32_t output_timestamp, std::optional<float2D>* mod_alpha_beta,
@@ -129,13 +189,42 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Id_measured_ = 0.0f;
         Iq_measured_ = 0.0f;
     }
-
-
-
-
-
     q_iq_measured_ = (int16_t)(Iq_measured_ * CURRENT_TO_ADC_RATIO);
     q_id_measured_ = (int16_t)(Id_measured_ * CURRENT_TO_ADC_RATIO);
+
+    float current_squared = Id_measured_ * Id_measured_ + Iq_measured_ * Iq_measured_;
+
+    if( current_squared > 1.0f )
+    {
+
+        float current_angle_dq = fast_atan2((float)q_iq_measured_, (float)q_id_measured_);  // 转换回弧度
+        float current_angle_stator = current_angle_dq + phase ; // 0.25f * M_PI 是为了将 DQ 坐标系转换为 ABC 坐标系
+
+        if(current_angle_stator < 0) {
+            current_angle_stator += 2 * M_PI;
+        } else if (current_angle_stator >= 2 * M_PI) {
+            current_angle_stator -= 2 * M_PI;
+        }
+
+
+        float sign_a, sign_b, sign_c;
+        abc_sign_calculation(current_angle_stator, &sign_a, &sign_b, &sign_c);
+    
+
+        motor_->Aphase_deadtime_compensation_ = ((int16_t)(TIM_1_8_DEADTIME_CLOCKS))*sign_a;
+        motor_->Bphase_deadtime_compensation_ = ((int16_t)(TIM_1_8_DEADTIME_CLOCKS))*sign_b;
+        motor_->Cphase_deadtime_compensation_ = ((int16_t)(TIM_1_8_DEADTIME_CLOCKS))*sign_c;
+    }
+    else{
+
+       motor_->Aphase_deadtime_compensation_ = 0;
+       motor_->Bphase_deadtime_compensation_ = 0;
+       motor_->Cphase_deadtime_compensation_ = 0;
+    }
+
+
+
+
 
     float mod_to_V = 0.6666666f * vbus_voltage;
     float V_to_mod = 1.0f / mod_to_V;

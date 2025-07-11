@@ -136,6 +136,8 @@ static const OD_Entry_t OD_List[] = {
     {0x3040, 0, OD_INT32_RW, (void*)&axis.error_},
     {0x3041, 0, OD_INT32_RW, (void*)&axis.motor_.error_},
     {0x3042, 0, OD_INT32_RW, (void*)&axis.encoder_.error_},
+    {0x3043, 0, OD_INT32_RW, (void*)&axis.controller_.error_},
+
 
     
     // Current-Torque Linearity Parameters (0x4000-0x4003)

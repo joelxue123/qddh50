@@ -29,7 +29,7 @@ public:
         uint16_t kp_pu_q12_ = 0.0f;
         uint16_t kd_pu_q9_ = 0.0f;
         // float vel_gain = 0.2f / 200.0f,       // [Nm/(rad/s)] <sensorless example>
-        float vel_integrator_gain = 0.2f / 6.0f; // [Nm/(turn/s * s)]
+        float vel_integrator_gain = 10.f / 6.0f; // [Nm/(turn/s * s)]
         float vel_limit = 20.0f;                  // [turn/s] Infinity to disable.
         float vel_limit_tolerance = 1.2f;        // ratio to vel_lim. Infinity to disable.
         float vel_ramp_rate = 1.0f;              // [(turn/s) / s]
