@@ -256,31 +256,16 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
         
-        const float max_mod = 1.15f * sqrt3_by_2 ; // Maximum modulation voltage
-        float square_limit = max_mod * max_mod;
-        const float max_vd = max_mod *0.3f;
-        float max_vd_sq = max_vd * max_vd;
+        new_sqrt_qd_v_ = 8192.f / MCM_Sqrt(int32_t(new_square_qd * (1<<26)));  
+        
+        // Vector modulation saturation, lock integrator if saturated
+        // TODO make maximum modulation configurable
+        float mod_scalefactor = 1.15f * sqrt3_by_2 *  new_sqrt_qd_v_;
+        if (mod_scalefactor < 1.0f) {
+            mod_d *= mod_scalefactor;
+            mod_q *= mod_scalefactor;
+            // TODO make decayfactor configurable
 
-        if (new_square_qd > square_limit) {
-            // Saturate the modulation
-            
-            if(mod_d  * mod_d > max_vd_sq)
-            {           
-                mod_d = std::clamp(mod_d, -max_vd, max_vd);  
-            }
-            
-            float remain_square = square_limit - mod_d * mod_d;
-
-            if(remain_square > 0)
-            {
-                float vq_max = MCM_Sqrt(int32_t(remain_square * (1<<26))) *0.00012207f ;
-                mod_q =  std::clamp(mod_q, -vq_max, vq_max);
-            }
-            else
-            {
-                mod_q = 0.0f;
-            }
-            
 
             v_current_control_integral_d_ *= 0.995f;
             v_current_control_integral_q_ *= 0.995f;
