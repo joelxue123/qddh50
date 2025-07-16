@@ -324,6 +324,18 @@ bool Controller::update() {
 
 
 
+    // Torque limiting
+
+    float Tlim = axis_->motor_.config_.torque_lim;
+    if (torque > Tlim) {
+        limited = true;
+        torque = Tlim;
+    }
+    if (torque < -Tlim) {
+        limited = true;
+        torque = -Tlim;
+    }
+    
     // Velocity integrator (behaviour dependent on limiting)
     if (config_.control_mode < CONTROL_MODE_VELOCITY_CONTROL) {
         // reset integral if not in use
@@ -337,18 +349,8 @@ bool Controller::update() {
         }
     }
 
-    // Torque limiting
-
-    float Tlim = axis_->motor_.config_.torque_lim;
-    if (torque > Tlim) {
-        limited = true;
-        torque = Tlim;
-    }
-    if (torque < -Tlim) {
-        limited = true;
-        torque = -Tlim;
-    }
     torque_output_= torque;
+    torque_ = torque;
     return true;
 }
 

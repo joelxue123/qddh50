@@ -111,6 +111,7 @@ public:
 
     bool anticogging_valid_ = false;
     OutputPort<float> torque_output_ = 0.0f;
+    float torque_ = 0.0f;
     // custom setters
     void set_input_pos(float value) { input_pos_ = value; input_pos_updated(); }
     
