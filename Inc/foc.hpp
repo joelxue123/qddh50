@@ -103,8 +103,8 @@ public:
     // Flux weakening
    float kp_fw_ = 0.2f;
    float ki_fw_ = 120.f;
-   float demag_current_limit_ = -5.f;
-   float nominal_current_sq_ = 30 * 30; // [A^2] - the current squared at which the flux weakening starts
+   float demag_current_limit_ = -4.f;
+   float nominal_current_sq_ = 35 * 35; // [A^2] - the current squared at which the flux weakening starts
    float integral_fw_ = 0.0f; // [A] - the integral of the flux weakening current
    float id_offset_ = 0.0f;
    bool fw_active_ = false; // If true then the flux weakening is active

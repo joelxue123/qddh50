@@ -336,6 +336,8 @@ void Axis::axis_enable_by_encos(void)
 {
     motor_.error_ = Motor::ERROR_NONE;
     error_ = ERROR_NONE;
+    axis_state_.erro = ENCOS_ERROR_NONE;
+
     if(current_state_ != AXIS_STATE_CLOSED_LOOP_CONTROL )
     {
         requested_state_  = AXIS_STATE_CLOSED_LOOP_CONTROL;

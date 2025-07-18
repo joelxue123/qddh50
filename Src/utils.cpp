@@ -418,7 +418,7 @@ int SVM(float alpha, float beta, float* tA, float* tB, float* tC, uint8_t *secto
 if( *tA >0.04f && *tA < 0.96f && 
     *tB > 0.04f && *tB < 0.96f && 
     *tC > 0.04f && *tC < 0.96f) {
-    *sector = 2;  // 使用固定策略
+    *sector = 5;  // 使用固定策略
 }
 
     // if any of the results becomes NaN, result_valid will evaluate to false

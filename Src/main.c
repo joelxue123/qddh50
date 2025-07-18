@@ -334,7 +334,16 @@ static void MX_ADC1_Init(void)
   GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
   LL_GPIO_Init(CURRENT_U_PORT, &GPIO_InitStruct);
 
+  GPIO_InitStruct.Pin = CURRENT_V_PIN;
+  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+  LL_GPIO_Init(CURRENT_V_PORT, &GPIO_InitStruct);
 
+
+  GPIO_InitStruct.Pin = CURRENT_W_PIN;
+  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
+  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+  LL_GPIO_Init(CURRENT_W_PORT, &GPIO_InitStruct);
 
   /* USER CODE BEGIN ADC1_Init 1 */
 

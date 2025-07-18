@@ -580,8 +580,8 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
             int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
             int32_t phC_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
-            axis.motor_.current_meas_.Q16_phB = phB_calibrated * 1.02f;
-            axis.motor_.current_meas_.Q16_phC = phC_calibrated;//-(phA_calibrated + phB_calibrated);
+            axis.motor_.current_meas_.Q16_phB = phB_calibrated ;
+            axis.motor_.current_meas_.Q16_phC = -(phA_calibrated + phB_calibrated);
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
@@ -595,7 +595,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
             int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
             int32_t phC_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phC;
             int32_t phA_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phA;
-            axis.motor_.current_meas_.Q16_phB = phB_calibrated * 1.02f;
+            axis.motor_.current_meas_.Q16_phB = phB_calibrated ;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
             axis.motor_.current_meas_.Q16_phA = -(phB_calibrated + phC_calibrated);
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phA;

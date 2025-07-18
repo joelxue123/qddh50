@@ -234,8 +234,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			
 			int16_t target_pos  =  axis.encoder_.hybrid_position_;
 			int16_t current_pos = axis.encoder_erro_;
-			int16_t target_vel =     vbus_voltage;
-			int16_t current_vel =    axis.controller_.vel_integrator_torque_*100;
+			int16_t target_vel =     axis.motor_.current_meas_.Q16_phA;
+			int16_t current_vel =    axis.motor_.current_meas_.Q16_phB;
 			int16_t target_cur =     axis.motor_.Aphase_deadtime_compensation_;
 			int16_t current_cur =   axis.motor_.Bphase_deadtime_compensation_;
 
