@@ -75,6 +75,68 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::on_measurement(
 
     return ODriveIntf::MotorIntf::ERROR_NONE;
 }
+
+
+
+void FieldOrientedController::luenberger_observer(void) {
+
+    static float z_alpha = 0.0f;  // α轴内部状态
+    static float z_beta = 0.0f;   // β轴内部状态
+
+// 根据AN2590文档的电机参数
+    float Rs = motor_->config_.phase_resistance;     // 定子电阻 (Ω)
+    float Ls = motor_->config_.phase_inductance;     // 定子电感 (H)
+    float Tc = current_meas_period;                  // 计算周期 (s)
+    float h = 0.4f;                                  // 观测器增益 (0 < h < 1)
+    float omega_elec = 0.0f;                         // 电气角速度 (rad/s)
+    
+    // 获取电气角速度
+    if (phase_vel_.has_value()) {
+        omega_elec = *phase_vel_ ;  // 
+    }
+    
+    // ✅ 根据AN2590 Equation 1.4 实现观测器
+    // z_α(n+1) = (1-h)z_α(n) + (hLs/Tc - Rs)i_α(n) + hv_α(n) - ωTci_β(n)
+    // z_β(n+1) = (1-h)z_β(n) + (hLs/Tc - Rs)i_β(n) + hv_β(n) + ωTci_α(n)
+    
+    float coefficient = h * Ls / Tc - Rs;  // 计算系数 (hLs/Tc - Rs)
+    float omega_Tc = omega_elec * Tc;       // ωTc项
+    
+
+    auto [Ialpha_measured, Ibeta_measured] = *Ialpha_beta_measured_;
+
+    float z_alpha_new = (1.0f - h) * z_alpha 
+                       + coefficient * (h*Ialpha_measured  - omega_Tc* Ibeta_measured)
+                       + h * final_v_alpha_ 
+                       - omega_Tc * final_v_beta_;
+    
+    float z_beta_new = (1.0f - h) * z_beta 
+                      + coefficient * (h*Ibeta_measured + omega_Tc * Ialpha_measured)
+                      + h * final_v_beta_ 
+                      + omega_Tc * final_v_alpha_;
+    
+    // 更新观测器状态
+    z_alpha = z_alpha_new;
+    z_beta = z_beta_new;
+
+        // ✅ 根据AN2590 Equation 1.5 计算估计的反电动势
+    // e_α(n) = z_α(n) - hLs/Tc * i_α(n) + ωLs * i_β(n)
+    // e_β(n) = z_β(n) - hLs/Tc * i_β(n) - ωLs * i_α(n)
+    
+    float hLs_Tc = h * Ls / Tc;
+    float omegaLs = omega_elec * Ls;
+    
+    float estimated_bemf_alpha = z_alpha - hLs_Tc * Ialpha_measured + omegaLs * Ibeta_measured;
+    float estimated_bemf_beta = z_beta - hLs_Tc * Ibeta_measured - omegaLs * Ialpha_measured;
+    
+    // 将结果存储到现有的状态变量中
+    state_.Ealpha_hat = estimated_bemf_alpha;      // 存储α轴内部状态
+    state_.Ebeta_hat = estimated_bemf_beta;       // 存储β轴内部状态
+
+
+}
+
+
 // 新增：计算30°±3°范围内的线性补偿因子
 float FieldOrientedController::calculate_linear_compensation_factor(float sector_angle_deg) {
     const float COMPENSATION_CENTER_DEG = 0.166666f * M_PI;  // 扇区中心30°
@@ -183,18 +245,22 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         };
 
 
-        Id_measured_ += I_measured_report_filter_k_ * (Idq->first - Id_measured_);
-        Iq_measured_ += I_measured_report_filter_k_ * (Idq->second - Iq_measured_);
+        Id_measured_ = Idq->first;
+        Iq_measured_ =Idq->second ;
+
+        Id_measured_filter_ += I_measured_report_filter_k_ * (Id_measured_ - Id_measured_filter_);      
+        Iq_measured_filter_ += I_measured_report_filter_k_ * (Iq_measured_ - Iq_measured_filter_);
+
     } else {
         Id_measured_ = 0.0f;
         Iq_measured_ = 0.0f;
     }
-    q_iq_measured_ = (int16_t)(Iq_measured_ * CURRENT_TO_ADC_RATIO);
-    q_id_measured_ = (int16_t)(Id_measured_ * CURRENT_TO_ADC_RATIO);
+    q_iq_measured_ = (int16_t)(Iq_measured_filter_ * CURRENT_TO_ADC_RATIO);
+    q_id_measured_ = (int16_t)(Id_measured_filter_ * CURRENT_TO_ADC_RATIO);
 
-    float current_squared = Id_measured_ * Id_measured_ + Iq_measured_ * Iq_measured_;
+    float current_squared = Id_measured_filter_ * Id_measured_filter_ + Iq_measured_filter_ * Iq_measured_filter_;
 
-    if( current_squared > 1.0f )
+    if(current_squared > 1.0f )
     {
 
         float current_angle_dq = fast_atan2((float)q_iq_measured_, (float)q_id_measured_);  // 转换回弧度
@@ -390,6 +456,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
+
+    //luenberger_observer();
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;

@@ -35,6 +35,7 @@ public:
 
     float calculate_linear_compensation_factor(float sector_angle_deg);
     void abc_sign_calculation(float phase , float *a, float *b, float *c);
+    void luenberger_observer();
 
     // Config - these values are set while this controller is inactive
     std::optional<float2D> pi_gains_; // [V/A, V/As] should be auto set after resistance and inductance measurement
@@ -78,6 +79,9 @@ public:
     std::optional<float2D> Ialpha_beta_measured_; // [A, A]
     float Id_measured_; // [A]
     float Iq_measured_; // [A]
+    float Id_measured_filter_ = 0.0f; // [A] - filtered d-axis current
+    float Iq_measured_filter_ = 0.0f; // [A]
+
     int16_t q_iq_measured_; // [A]
     int16_t q_id_measured_; // [A]
     float v_current_control_integral_d_ = 0.0f; // [V]
@@ -125,6 +129,17 @@ public:
     static constexpr float MAX_VD_RATIO = 0.6f;  // 60%给Vd，比0.3f更合理
     static constexpr float MAX_VD = MAX_MODULATION * MAX_VD_RATIO;
     static constexpr float MAX_VD_SQUARE = MAX_VD * MAX_VD;
+
+
+        // 观测器状态向量: [i_d, i_q, e_d, e_q]^T
+    struct ObserverState {
+        float Ialpha_hat = 0.0f;        // d轴电流估计
+        float Ibeta_hat = 0.0f;        // q轴电流估计
+        float Ealpha_hat = 0.0f;        // d轴扩展状态（反电动势/扰动）
+        float Ebeta_hat = 0.0f;        // q轴扩展状态（反电动势/扰动）
+    };
+    ObserverState state_;
+
 
 
 };
