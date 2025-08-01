@@ -78,7 +78,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::on_measurement(
 
 
 
-void FieldOrientedController::luenberger_observer(void) {
+float FieldOrientedController::luenberger_observer(void) {
 
     static float z_alpha = 0.0f;  // α轴内部状态
     static float z_beta = 0.0f;   // β轴内部状态
@@ -87,7 +87,7 @@ void FieldOrientedController::luenberger_observer(void) {
     float Rs = motor_->config_.phase_resistance;     // 定子电阻 (Ω)
     float Ls = motor_->config_.phase_inductance;     // 定子电感 (H)
     float Tc = current_meas_period;                  // 计算周期 (s)
-    float h = 0.4f;                                  // 观测器增益 (0 < h < 1)
+    float h = 0.6f;                                  // 观测器增益 (0 < h < 1)
     float omega_elec = 0.0f;                         // 电气角速度 (rad/s)
     
     // 获取电气角速度
@@ -133,7 +133,9 @@ void FieldOrientedController::luenberger_observer(void) {
     state_.Ealpha_hat = estimated_bemf_alpha;      // 存储α轴内部状态
     state_.Ebeta_hat = estimated_bemf_beta;       // 存储β轴内部状态
 
+    float elec_angle = -1.0f*fast_atan2(estimated_bemf_alpha, estimated_bemf_beta);
 
+    return elec_angle;
 }
 
 
@@ -260,7 +262,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     float current_squared = Id_measured_filter_ * Id_measured_filter_ + Iq_measured_filter_ * Iq_measured_filter_;
 
-    if(current_squared > 1.0f )
+    if(0)//current_squared > 1.0f )
     {
 
         float current_angle_dq = fast_atan2((float)q_iq_measured_, (float)q_id_measured_);  // 转换回弧度
@@ -457,7 +459,13 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
 
-    //luenberger_observer();
+    elec_angle_ = luenberger_observer();
+    phase1_ = phase;
+
+    if(phase_vel > 600)
+    {
+        phase = elec_angle_;
+    }
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;
