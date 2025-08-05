@@ -4,6 +4,9 @@
 #include <cmath>
 #include "component.hpp"
 
+class Encoder;
+class Axis;
+
 class OpenLoopController : public ComponentBase {
 public:
     void update(uint32_t timestamp) final;
@@ -35,6 +38,9 @@ public:
     float last_total_distance_wrapped_ = 0.0f; // [turns]
 
     bool enabled_ = false;
+
+    Axis* axis_ = nullptr; // set by Axis constructor
+    int16_t init_gear_pos_ = 0;
 };
 
 #endif // __OPEN_LOOP_CONTROLLER_HPP

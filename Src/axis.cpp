@@ -45,6 +45,7 @@ Axis::Axis(int axis_num,
     fet_thermistor_.axis_ = this;
     motor_thermistor.axis_ = this;
     motor_.axis_ = this;
+    open_loop_controller_.axis_ = this;
 
     decode_step_dir_pins();
     watchdog_feed();
@@ -479,9 +480,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool subscribed_to_idx_once = false;
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
-    static float last_total_distance_wrapped_ =0;
-    static int16_t last_index = 0;
-    static bool calibration_reset = false;
+
 
 
     for (size_t i = 0; i < (size_t)( 500); ++i) {
@@ -494,7 +493,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         }
         osDelay(1);
     }
-    init_gear_pos_  = 0;
+    open_loop_controller_.init_gear_pos_  = 0;
     open_loop_controller_.target_vel_ = lockin_config.vel;
 
 
@@ -525,43 +524,9 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         // TODO: use new sync function instead
         asm volatile ("" ::: "memory");
         osDelay(1);
-
-        open_loop_encoder_pos_ = int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI)  - init_gear_pos_;
-        encoder_erro_ =  open_loop_encoder_pos_ -  encoder_.pos_abs_ ;
-        if(encoder_erro_ > 30000)
-        {
-            encoder_erro_ -= 32786;
-        }
-
-        if(encoder_erro_ < -30000)
-        {
-            encoder_erro_ += 32786;
-        }
-
         
-        if(last_total_distance_wrapped_ - encoder_.pos_abs_  > 32000 )
-        {
-            init_gear_pos_ =   int16_t(open_loop_controller_.total_distance_wrapped_ *32768/PI);
-            calibration_reset = true;
-        }
 
-        // 计算标定点索引（编码器位置的高8位）
-        uint8_t current_index = encoder_.pos_abs_ >> 8;
 
-        // 更新标定数据
-        if ((current_index != last_index || calibration_reset) && (!encoder_.config_.applyencoder_error_table)) {
-            
-            if(current_index < 256)
-            {
-                encoder_.config_.encoder_error_table_[current_index] = (int16_t)encoder_erro_;
-            }
-            
-            last_index = current_index;
-            calibration_reset = false;
-        
-        }
-
-        last_total_distance_wrapped_ =  encoder_.pos_abs_;
 
         
     }

@@ -411,10 +411,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
 
+
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
         
-
-
         if (new_square_qd > SQUARE_LIMIT) {
             // Saturate the modulation
             
@@ -454,18 +453,25 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     }
 
 
-
-
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
 
     elec_angle_ = luenberger_observer();
+
     phase1_ = phase;
 
-    if(phase_vel > 600)
+    if(phase_vel > 1200)
     {
-        phase = elec_angle_;
+     //   phase = elec_angle_;
     }
+
+    phase_error_ = phase1_ - elec_angle_;
+    if (phase_error_ < -M_PI) {
+        phase_error_ += 2 * M_PI;
+    } else if (phase_error_ > M_PI) {
+        phase_error_ -= 2 * M_PI;
+    }
+
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
     float c_p = 0.0f;

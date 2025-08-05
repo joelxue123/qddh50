@@ -285,7 +285,7 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     OffboardThermistorCurrentLimiter& motor_thermistor_;
     Motor& motor_;
 
-    int16_t init_gear_pos_ = 0;
+
   
 
     TaskTimes task_times_;
