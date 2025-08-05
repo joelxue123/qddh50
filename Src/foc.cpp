@@ -458,11 +458,39 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     elec_angle_ = luenberger_observer();
 
-    phase1_ = phase;
+    float abs_phase_vel = fabs(phase_vel);
 
-    if(phase_vel > 1200)
+    phase1_ = phase;
+    if(phase_vel < 1500)
     {
-     //   phase = elec_angle_;
+        phase = phase1_;
+    }
+    else if(phase_vel < 2000)
+    {
+        // 过渡区：平滑融合
+        float transition_factor = (abs_phase_vel - 1500.0f) / 500.0f;  // 0.0 到 1.0
+        
+        // 处理相位跨越问题
+        float phase_diff = elec_angle_ - phase1_;
+        if (phase_diff > M_PI) {
+            phase_diff -= 2.0f * M_PI;
+        } else if (phase_diff < -M_PI) {
+            phase_diff += 2.0f * M_PI;
+        }
+        
+        // 正确的融合：编码器为基础，逐步过渡到观测器
+        phase = phase1_ + transition_factor * phase_diff;
+
+        // ✅ 修正：归一化到 [-π, +π] 而不是 [0, 2π]
+        if (phase > M_PI) {
+            phase -= 2.0f * M_PI;
+        } else if (phase <= -M_PI) {
+            phase += 2.0f * M_PI;
+        }
+    }
+    else 
+    {
+        phase = elec_angle_;
     }
 
     phase_error_ = phase1_ - elec_angle_;
