@@ -179,7 +179,7 @@ void Encoder::setup() {
     writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
-    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
+   // writeMagAlphaRegister(SPI1,0x0d, 0x0a);
     error_ = ERROR_NONE;
 }
 
