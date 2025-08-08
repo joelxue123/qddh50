@@ -179,6 +179,7 @@ void Encoder::setup() {
     writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
+    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
     error_ = ERROR_NONE;
 }
 
@@ -188,6 +189,7 @@ void Encoder::update_mt600_reg(uint8_t reg_value)
     config_.is_high_speed_encode_query_enabled = false;
     writeMagAlphaRegister(SPI1,0x02, reg_value);  // 180 - 200
     writeMagAlphaRegister(SPI1,0x03, 0x02);
+    
     config_.is_high_speed_encode_query_enabled = true;
 
 }
@@ -442,6 +444,27 @@ bool Encoder::run_offset_calibration() {
         axis_->motor_.disarm();
         return false;
     }
+    axis_->open_loop_controller_.phase_ = 0.0f;
+    axis_->open_loop_controller_.phase_ = axis_->open_loop_controller_.initial_phase_ = 0;
+    axis_->open_loop_controller_.total_distance_ = 0.0f;
+    axis_->open_loop_controller_.target_vel_  =0 ;
+
+        // go to start position of forward scan for start_lock_duration to get ready to scan
+    for (size_t i = 0; i < (size_t)(start_lock_duration * 5000.0f); ++i) {
+        if (!axis_->motor_.is_armed_) {
+            return false; // TODO: return "disarmed" error code
+        }
+        if (axis_->requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+            axis_->motor_.disarm();
+            return false; // TODO: return "aborted" error code
+        }
+        osDelay(1);
+    }
+
+     config_.offset  = pos_abs_;
+     return true;
+
+
 
     mask = cpu_enter_critical();
     {

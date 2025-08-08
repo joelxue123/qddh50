@@ -232,14 +232,14 @@ void UART_ParseFrame_(uint8_t* pdata) {
 
 			// 获取当前状态
 			
-			int16_t target_pos  =   axis.motor_.current_control_.Iq_measured_*100;
+			int16_t target_pos  =   axis.encoder_.pos_abs_;
 			int16_t current_pos = axis.encoder_erro_;
 			int16_t target_vel =     *axis.encoder_.phase_vel_.any();
 			int16_t current_vel =     *axis.encoder_.vel_estimate_.any();;
 			int16_t target_cur =     axis.motor_.current_control_.phase_error_*57.29f;
 			int16_t current_cur =      *axis.encoder_.phase_.any()*57.29f;
 
-			int16_t temp = axis.fet_thermistor_.temperature_;//vbus_voltage;
+			int16_t temp = axis.fet_thermistor_.aux_temperature_;//vbus_voltage;
 			uint16_t erro = axis.error_;
 			
 			// 打包数据 (小端序)

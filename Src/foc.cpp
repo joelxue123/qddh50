@@ -199,6 +199,40 @@ void FieldOrientedController::abc_sign_calculation(float phase , float *a, float
     }
 }
 
+// 简单的相位低通滤波器
+float simple_phase_filter(float raw_phase) {
+    static float filtered_phase = 0.0f;
+    static bool first_run = true;
+    
+    if (first_run) {
+        filtered_phase = raw_phase;
+        first_run = false;
+        return raw_phase;
+    }
+    
+    // 处理相位跨越
+    float phase_diff = raw_phase - filtered_phase;
+    if (phase_diff > M_PI) {
+        phase_diff -= 2.0f * M_PI;
+    } else if (phase_diff < -M_PI) {
+        phase_diff += 2.0f * M_PI;
+    }
+    
+    float filter_alpha = 0.85f;  // 低速强滤波，高速弱滤波
+    
+    filtered_phase += filter_alpha * phase_diff;
+    
+    // 归一化
+    if (filtered_phase > M_PI) {
+        filtered_phase -= 2.0f * M_PI;
+    } else if (filtered_phase <= -M_PI) {
+        filtered_phase += 2.0f * M_PI;
+    }
+    
+    return filtered_phase ;
+}
+
+
 ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         uint32_t output_timestamp, std::optional<float2D>* mod_alpha_beta,
         std::optional<float>* ibus) {
@@ -312,7 +346,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Vd = 0.f;
         Vq = 0.f;
 
-        if(motor_->config_.R_wL_FF_enable == true)
+        if(0)//motor_->config_.R_wL_FF_enable == true)
         {
             float pm_flux_linkage=0;
             dec_vd_ = 0;
@@ -410,8 +444,10 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         // Apply PI control (V{d,q}_setpoint act as feed-forward terms in this mode)
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
-
-
+ 
+        //  mod_q = 0.5f;
+        //  mod_d = 0;
+ 
         float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
         
         if (new_square_qd > SQUARE_LIMIT) {
@@ -460,21 +496,39 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     float abs_phase_vel = fabs(phase_vel);
 
+    // 在get_alpha_beta_output中使用
     float raw_encoder_phase = phase;  // 保存原始编码器相位
 
+  // phase = simple_phase_filter(raw_encoder_phase);
 
-    float min_phase  = phase1_  - 0.1f;
-    float max_phase  = phase1_  + 0.1f;
+    if (phase < -M_PI) {
+        phase += 2 * M_PI;
+    } else if (phase > M_PI) {
+        phase -= 2 * M_PI;
+    }
 
-    min_phase =wrap_pm_pi(min_phase);
-    max_phase =wrap_pm_pi(max_phase);
-
-    phase = std::clamp(phase, min_phase, max_phase);
 
     phase1_ = raw_encoder_phase;  // 更新 phase1_ 为原始编码器相位
 
+
+
+    phase_error_ = phase1_ - elec_angle_;
+    if (phase_error_ < -M_PI) {
+        phase_error_ += 2 * M_PI;
+    } else if (phase_error_ > M_PI) {
+        phase_error_ -= 2 * M_PI;
+    }
+
+if(abs_phase_vel > 1000)
+{
+   // phase  = elec_angle_;
+}
+
     // Inverse park transform
-    float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
+    float pwm_phase = phase ;//+ phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
+
+
+
     float c_p = 0.0f;
     float s_p = 0.0f;
     cordic_sin_cos(pwm_phase, &s_p, &c_p);
