@@ -573,6 +573,7 @@ bool Axis::start_closed_loop_control() {
 
         // Avoid integrator windup issues
         controller_.vel_integrator_torque_ = 0.0f;
+        controller_.pos_integral_ = 0.0f;
 
         motor_.torque_setpoint_src_.connect_to(&controller_.torque_output_);
         motor_.direction_ = encoder_.config_.direction;
@@ -591,6 +592,7 @@ bool Axis::start_closed_loop_control() {
         motor_.current_control_.phase_vel_src_.connect_to(phase_vel_src);
         
         motor_.config_.R_wL_FF_enable  = true;
+
 
     }
     cpu_exit_critical(mask);

@@ -521,7 +521,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
 if(abs_phase_vel > 1000)
 {
-    phase  = elec_angle_;
+   // phase  = elec_angle_;
 }
 
     // Inverse park transform
