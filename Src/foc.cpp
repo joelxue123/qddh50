@@ -448,14 +448,16 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         //  mod_q = 0.5f;
         //  mod_d = 0;
  
-        float  new_square_qd = mod_q * mod_q + mod_d * mod_d ;
-        
-        if (new_square_qd > SQUARE_LIMIT) {
-            // Saturate the modulation
+        bool d_axis_saturated = false;
+        bool q_axis_saturated = false;
+
+
+
             
             if(mod_d  * mod_d > MAX_VD_SQUARE)
             {           
                 mod_d = std::clamp(mod_d, -MAX_VD, MAX_VD);  
+                d_axis_saturated  = true;
             }
             
             float remain_square = SQUARE_LIMIT - mod_d * mod_d;
@@ -463,24 +465,36 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             if(remain_square > 0)
             {
                 float vq_max = MCM_Sqrt(int32_t(remain_square * (1<<26))) *0.00012207f ;
-                mod_q =  std::clamp(mod_q, -vq_max, vq_max);
+
+                if(fabs(mod_q) > vq_max)
+                {
+                    mod_q =  std::clamp(mod_q, -vq_max, vq_max);
+                    q_axis_saturated = true;
+                }
             }
             else
             {
+                q_axis_saturated = true;
                 mod_q = 0.0f;
             }
             
+            if(d_axis_saturated == true)
+            {
+                v_current_control_integral_d_ *= 0.995f;
+            }
+            else
+            {
+                v_current_control_integral_d_ += Ierr_d * (i_gain * current_meas_period);
+            }
 
-            v_current_control_integral_d_ *= 0.995f;
-            v_current_control_integral_q_ *= 0.995f;
-
-        }
-        else {
-            // No saturation, apply integral
-            v_current_control_integral_d_ += Ierr_d * (i_gain * current_meas_period);
-            v_current_control_integral_q_ += Ierr_q * (i_gain * current_meas_period);
-        }
-
+            if(q_axis_saturated == true)
+            {
+                v_current_control_integral_q_ *= 0.995f;
+            }
+            else
+            {
+                v_current_control_integral_q_ += Ierr_q * (i_gain * current_meas_period);
+            }
 
     } else {
         // Voltage control mode
@@ -521,7 +535,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
 if(abs_phase_vel > 1000)
 {
-    phase  = elec_angle_;
+   // phase  = elec_angle_;
 }
 
     // Inverse park transform
