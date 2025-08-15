@@ -125,7 +125,7 @@ public:
 
     static constexpr float sqrt3_by_2 = 0.86602540378f;
     // 电压调制相关常量
-    static constexpr float MAX_MODULATION = 0.8f;  // ≈ 0.995
+    static constexpr float MAX_MODULATION = 0.85f;  // ≈ 0.995
     static constexpr float SQUARE_LIMIT = MAX_MODULATION * MAX_MODULATION;
     
     // Vd优先分配策略的常量
