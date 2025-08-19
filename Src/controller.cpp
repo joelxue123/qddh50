@@ -134,10 +134,7 @@ bool Controller::update() {
     float anticogging_pos = 0.0f;
     std::optional<float> vel_estimate = vel_estimate_src_.present();
 
-    if(axis_->error_ != Axis::ERROR_NONE)
-    {
-        return false;
-    }
+
 
     if (!vel_estimate.has_value()) {
         set_error(ERROR_INVALID_ESTIMATE);
@@ -168,12 +165,9 @@ bool Controller::update() {
 
         float pos_error  = pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_;
 
-                // 积分项
-        //pos_integral_ = 0.0f;
-        static float ki = 1.0f;  // 积分增益，根据需要调整
 
 
-        torque = kp*(pos_error) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_)) + ki * pos_integral_;
+        torque = kp*(pos_error) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_)) ;
 
         float vel_gain = config_.vel_gain;
         torque = limitVel(config_.vel_limit, (axis_->encoder_.gear_vel_estimate_rad_), vel_gain, torque);
@@ -190,18 +184,6 @@ bool Controller::update() {
         }
 
         torque_output_ = torque;
-
-
-        if(limited  == true)
-        {
-            pos_integral_ = pos_integral_ * 0.99f;
-        }
-        else
-        {
-            pos_integral_ += pos_error * current_meas_period;
-            pos_integral_ = std::clamp(pos_integral_, -Tlim, Tlim);
-
-        }
     
         return true;
     }
