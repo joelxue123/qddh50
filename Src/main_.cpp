@@ -62,11 +62,12 @@ ODriveCAN odCAN(can_config, &hfdcan1);
 
 // Edit these to suit your capture needs
 Oscilloscope oscilloscope_{
-    &motor.current_control_.q_id_measured_, // trigger_src
+    &axis.encoder_.vel_estimate_rad_pu_q11_, // trigger_src
     100, // trigger_threshold
-    &motor.current_control_.q_id_measured_,// data_src TODO: change data type
+    &axis.encoder_.vel_estimate_rad_pu_q11_,// data_src TODO: change data type
 };
-
+// &axis.encoder_.vel_estimate_rad_pu_q11_,
+//&motor.current_control_.q_iq_measured_
 
 extern "C" {
 int odrive_main(void);

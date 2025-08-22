@@ -36,6 +36,10 @@ public:
 
     void update();
 
+    // ✅ 添加分频功能
+    uint32_t decimation_factor_ = 25;     // 分频因子（1=不分频，2=2分频，4=4分频等）
+    uint32_t decimation_counter_ = 0;    // 分频计数器
+
     const uint32_t size_ = OSCILLOSCOPE_SIZE;
     int16_t* trigger_src_;
     int16_t trigger_threshold_;
@@ -45,7 +49,7 @@ public:
     uint16_t pos_ = 0;
     bool ready_ = false;
     bool capturing_ = false;
-    bool enabled_ = false; // Enable/disable oscilloscope capturing
+    bool enabled_ = true; // Enable/disable oscilloscope capturing
 };
 
 #endif // __OSCILLOSCOPE_HPP

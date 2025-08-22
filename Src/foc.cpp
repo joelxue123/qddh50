@@ -138,6 +138,89 @@ float FieldOrientedController::luenberger_observer(void) {
     return elec_angle;
 }
 
+// 在你的luenberger_observer()方法后面添加负载转矩观测器
+
+float FieldOrientedController::load_luenberger_observer(void) {
+    
+    // ✅ 静态观测器状态变量
+    static float x1_hat = 0.0f;                    // 估计的机械角速度 [rad/s]
+    static float x2_hat = 0.0f;                    // 估计的负载转矩 [Nm]
+    static bool observer_initialized = false;
+    static uint32_t update_count = 0;
+    static float innovation_filtered = 0.0f;       // 滤波后的观测误差
+    
+    // ✅ 观测器设计参数
+    float bandwidth_hz = 10.0f;                    // 观测器带宽 [Hz]
+    float damping_ratio = 0.9f;                 // 阻尼比 (临界阻尼)
+    
+    // ✅ 系统参数
+    float J = motor_->inertial;             // 转动惯量 [kg⋅m²]
+    float B = 0.000f;                               // 阻尼系数 [N⋅m⋅s/rad]
+    float dt = current_meas_period;                 // 采样时间 [s]
+    
+    // ✅ 检查参数有效性
+
+    
+    // ✅ 计算观测器增益 (极点配置方法)
+    static float L1 = 0.0f;  // 速度观测增益
+    static float L2 = 0.0f;  // 负载观测增益
+    static bool gains_calculated = false;
+    
+    if (!gains_calculated) {
+        float omega_n = 2.0f * M_PI * bandwidth_hz;  // 自然频率 [rad/s]
+        
+        // 经典极点配置公式
+        L1 = 2.0f * damping_ratio * omega_n ;
+        L2 = -J * (omega_n * omega_n );
+        
+        gains_calculated = true;
+    }
+    
+    update_count++;
+    
+    // ✅ 获取输入和测量
+    float motor_torque =  Iq_measured_filter_;     // 电机转矩 [Nm]
+    float measured_velocity = *phase_vel_ * 0.1f;  // 机械角速度 [rad/s]
+    
+    // ✅ 观测器初始化
+    if (!observer_initialized) {
+        x1_hat = measured_velocity;  // 初始速度设为测量值
+        x2_hat = 0.0f;              // 初始负载转矩为0
+        innovation_filtered = 0.0f;
+        observer_initialized = true;
+        return x2_hat;
+    }
+    
+    // ✅ 实现两状态Luenberger观测器
+    // 系统模型:
+    // dx1/dt = -B/J*x1 + 1/J*motor_torque - 1/J*x2  (机械速度方程)
+    // dx2/dt = 0                                      (负载转矩缓变假设)
+    //
+    // 观测器方程:
+    // dx1_hat/dt = -B/J*x1_hat + 1/J*motor_torque - 1/J*x2_hat + L1*(y - x1_hat)
+    // dx2_hat/dt = L2*(y - x1_hat)
+    
+    // ✅ 计算观测误差 (新息)
+    float innovation = measured_velocity - x1_hat;
+    
+    // ✅ 观测误差滤波 (减少噪声影响)
+    innovation_filtered += 0.1f * (innovation - innovation_filtered);
+    
+    // ✅ 预测步骤 (基于系统动力学)
+    float dx1_dt = (-B/J) * x1_hat + (1.0f/J) * motor_torque - (1.0f/J) * x2_hat;
+    float dx2_dt = 0.0f;  // 负载转矩假设缓变
+    
+    x1_hat += dx1_dt * dt;
+    x2_hat += dx2_dt * dt;
+    
+    // ✅ 校正步骤 (基于测量更新)
+    x1_hat += L1 * innovation * dt;
+    x2_hat += L2 * innovation * dt;
+    
+    
+    // ✅ 返回滤波后的负载转矩估计值
+    return x2_hat;
+}
 
 // 新增：计算30°±3°范围内的线性补偿因子
 float FieldOrientedController::calculate_linear_compensation_factor(float sector_angle_deg) {
@@ -325,6 +408,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     }
 
 
+    auto [p_gain, i_gain] = *pi_gains_;
+    auto [Id, Iq] = *Idq;
+    auto [Id_setpoint, Iq_setpoint] = *Idq_setpoint_;
 
 
 
@@ -346,43 +432,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Vd = 0.f;
         Vq = 0.f;
 
-        if(0)//motor_->config_.R_wL_FF_enable == true)
-        {
-            float pm_flux_linkage=0;
-            dec_vd_ = 0;
-            dec_vq_  =0;
-
-            pm_flux_linkage =  0.44f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
-            // dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
-            // dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
-        
-            // dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
-            // dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
 
 
-            dec_bemf_ = phase_vel * pm_flux_linkage;
-            dec_vq_ += dec_bemf_;
-        
-            // 检查反电动势是否过大
-            float max_bemf = vbus_voltage * max_bemf_ratio;
-            if (std::abs(dec_bemf_) > max_bemf) {
-                
-                // 触发速度限制警告
-                motor_->set_error(ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF);
-                return ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF;
-            }
-
-
-            Vd = dec_vd_;
-            Vq = dec_vq_ ;
-        }
-
-        auto [p_gain, i_gain] = *pi_gains_;
-        auto [Id, Iq] = *Idq;
-        auto [Id_setpoint, Iq_setpoint] = *Idq_setpoint_;
-
-
-        if (enable_flux_weakening_) {
+        if (enable_flux_weakening_) { //
             static const float INV_SQRT3 = 0.57735026919f;  // 1/√3
             float vd_approx = final_v_d_;
             float vq_approx = final_v_q_;
@@ -431,12 +483,46 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         }
 
 
+        if(motor_->config_.R_wL_FF_enable == true) //
+        {
+            float pm_flux_linkage=0;
+            dec_vd_ = 0;
+            dec_vq_  =0;
 
+            pm_flux_linkage =  0.44f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
+          //  dec_vd_  -= Iq_measured_filter_ * phase_vel * motor_->config_.phase_inductance;
+          //  dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
+        
+            // dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
+            // dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
+
+
+            dec_bemf_ = phase_vel * pm_flux_linkage;
+            dec_vq_ += dec_bemf_;
+        
+            // 检查反电动势是否过大
+            float max_bemf = vbus_voltage * max_bemf_ratio;
+            if (std::abs(dec_bemf_) > max_bemf) {
+                
+                // 触发速度限制警告
+                motor_->set_error(ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF);
+                return ODriveIntf::MotorIntf::Error::ERROR_UNEXPECTED_EMF;
+            }
+
+
+            Vd = dec_vd_;
+            Vq = dec_vq_ ;
+        }
+
+        Tor_load_ = load_luenberger_observer();
+    
         float ilim = motor_->effective_current_lim();
         Id_setpoint = std::clamp(Id_setpoint, -ilim, ilim);
         Iq_setpoint = std::clamp(Iq_setpoint, -ilim, ilim);
         iq_ = Iq_setpoint;
         id_ = Id_setpoint;
+
+      //  Iq_setpoint += Tor_load_;
 
         float Ierr_d = Id_setpoint - Idq->first;
         float Ierr_q = Iq_setpoint - Idq->second;
@@ -445,8 +531,6 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         mod_d = V_to_mod * (Vd + v_current_control_integral_d_ + Ierr_d * p_gain);
         mod_q = V_to_mod * (Vq + v_current_control_integral_q_ + Ierr_q * p_gain);
  
-        //  mod_q = 0.5f;
-        //  mod_d = 0;
  
         bool d_axis_saturated = false;
         bool q_axis_saturated = false;
@@ -508,6 +592,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
     elec_angle_ = luenberger_observer();
 
+
     float abs_phase_vel = fabs(phase_vel);
 
     // 在get_alpha_beta_output中使用
@@ -535,7 +620,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
 if(abs_phase_vel > 1000)
 {
-   // phase  = elec_angle_;
+  //  phase  = elec_angle_;
 }
 
     // Inverse park transform

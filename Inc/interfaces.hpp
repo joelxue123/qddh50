@@ -77,6 +77,7 @@ public:
             AXIS_STATE_ENCODER_DIR_FIND      = 10,
             AXIS_STATE_HOMING                = 11,
             AXIS_STATE_BANDWIDTH_TEST        = 12,
+            AXIS_STATE_Inertial_calibration  = 13,
         };
     };
 

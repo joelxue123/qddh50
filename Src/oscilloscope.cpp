@@ -13,6 +13,14 @@ void Oscilloscope::update() {
         return; // If oscilloscope is not enabled, do nothing
     }
 
+        // ✅ 分频逻辑 - 每N次调用才处理一次
+    decimation_counter_++;
+    if (decimation_counter_ < decimation_factor_) {
+        return;  // 跳过这次采样
+    }
+    decimation_counter_ = 0;  // 重置计数器
+
+
     if (trigger_data < trigger_threshold) {
         ready_ = true;
     }
@@ -20,7 +28,7 @@ void Oscilloscope::update() {
         capturing_ = true;
         ready_ = false;
     }
-    if (capturing_) {
+    if (1) { //capturing_
         if (pos_ < OSCILLOSCOPE_SIZE) {
             data_[pos_++] = sample_data;
         } else {

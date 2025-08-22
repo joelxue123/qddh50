@@ -260,6 +260,7 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     bool  wait_for_control_iteration();
     
     bool bandwidth_test_cb();
+    bool inertial_test_cb();
 
     void control_loop_cb(uint32_t timestamp);
 
@@ -344,6 +345,9 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     bool is_gear_position_used_ = true;
     int16_t * pos_src_ = nullptr;
 
+    float inertial_ = 0.0f; // [rad/s^2]
+    float w_now_ = 0.0f;
+    float w_last_ = 0.0f;
     int16_t * get_pos_src(bool is_gear_position);
     void set_encos_position_src(bool value){
         pos_src_ = get_pos_src(value); 

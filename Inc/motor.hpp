@@ -299,6 +299,7 @@ public:
     float i2t_integral_ = 0;
     int32_t current_stall_cnt_ = 0;
 
+    float inertial = 0.00002f;
 
     void setting_motor_current_linearity(uint32_t index, float value);
     void setting_motor_torque_linearity(uint32_t index, float value);

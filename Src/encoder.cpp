@@ -991,6 +991,8 @@ bool Encoder::update() {
   //  gear_vel_estimate_counts_ += current_meas_period * gear_pll_ki_ * delta_pos_gear_counts;
 
     vel_estimate_ = vel_estimate_counts_ * cpr_inverse_;
+    vel_estimate_rad_ = (*vel_estimate_.present()) * TWO_PI;
+    vel_estimate_rad_pu_q11_ = vel_estimate_rad_ * 1;
     gear_vel_estimate_rad_ = (*vel_estimate_.present()) * TWO_PI*axis_->gear_ratio_inverse_;
     gear_vel_estimate_rad_pu_q11_ = gear_vel_estimate_rad_ * axis_->speed_coeff_motor2encos;
 

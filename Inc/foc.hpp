@@ -36,10 +36,11 @@ public:
     float calculate_linear_compensation_factor(float sector_angle_deg);
     void abc_sign_calculation(float phase , float *a, float *b, float *c);
     float luenberger_observer();
+    float load_luenberger_observer();
 
     // Config - these values are set while this controller is inactive
     std::optional<float2D> pi_gains_; // [V/A, V/As] should be auto set after resistance and inductance measurement
-    float I_measured_report_filter_k_ = 0.5f;
+    float I_measured_report_filter_k_ = 0.8f;
 
     // Inputs
     bool enable_current_control_src_ = false;
@@ -101,8 +102,9 @@ public:
     float dec_vd_ = 0;
     Motor *motor_ = nullptr;
 
-    
+
     bool enable_flux_weakening_ = true; // If true then the controller will apply flux weakening to the motor
+    bool enable_torque_mode_ = false;
 
     // Flux weakening
    float kp_fw_ = 0.2f;
@@ -118,6 +120,7 @@ public:
    float voltage_amplitude_filter_ = 0;
 
    float elec_angle_ =0;
+   float Tor_load_ = 0;
    float phase1_ = 0;
    float phase_error_ = 0;
    float iq_ = 0;
@@ -129,7 +132,7 @@ public:
     static constexpr float SQUARE_LIMIT = MAX_MODULATION * MAX_MODULATION;
     
     // Vd优先分配策略的常量
-    static constexpr float MAX_VD_RATIO = 0.6f;  // 60%给Vd，比0.3f更合理
+    static constexpr float MAX_VD_RATIO = 0.2f;  // 60%给Vd，比0.3f更合理
     static constexpr float MAX_VD = MAX_MODULATION * MAX_VD_RATIO;
     static constexpr float MAX_VD_SQUARE = MAX_VD * MAX_VD;
 

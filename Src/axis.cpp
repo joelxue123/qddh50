@@ -143,6 +143,7 @@ void Axis::set_axis_current(int16_t current)
 // @brief Does Nothing
 void Axis::setup() {
 
+    config_.speed_base = 18.0f;
     speed_base_inverse_ = 1.0f / config_.speed_base;
     position_base_inverse_ = 1.0f / config_.position_base;
     gear_ratio_inverse_  = 1.0f/motor_.config_.gear_ratio;
@@ -759,6 +760,13 @@ void Axis::run_state_machine_loop() {
 
             } break;
 
+            case AXIS_STATE_Inertial_calibration: {
+                if (!motor_.is_calibrated_ || motor_.config_.direction==0)
+                    goto invalid_state_label;
+                inertial_test_cb();
+            } break;
+
+
             default:
             invalid_state_label:
                 error_ = static_cast<Error>(static_cast<uint32_t>(error_) | static_cast<uint32_t>(ERROR_INVALID_STATE));
@@ -875,5 +883,52 @@ bool Axis::bandwidth_test_cb() {
     current_test_controller_.analyze_bandwidth();
     
     motor_.disarm();
+    return check_for_errors();
+}
+
+// 在axis.cpp中实现简单的转动惯量标定
+bool Axis::inertial_test_cb() {
+
+    
+    // ✅ 简单测试参数
+    const float TORQUE_AMPLITUDE = 3.0f;        // ±5Nm力矩
+    const uint32_t SWITCH_TIME_MS = 50;         // 50ms切换时间（FreeRTOS友好）
+    const uint32_t TOTAL_TEST_TIME_MS = 3000;   // 总测试时间3秒
+    const uint32_t SAMPLE_DELAY_MS = 10;        // 10ms采样间隔
+    
+    float current_torque_sign = 1.0f;
+
+
+    start_closed_loop_control();
+    set_step_dir_active(config_.enable_step_dir);
+
+    while ((requested_state_ == AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
+
+
+        
+
+        float torque_step = TORQUE_AMPLITUDE;
+        float dt = SWITCH_TIME_MS * 0.001f; // 转换为秒
+        
+
+        w_now_ = encoder_.vel_estimate_rad_pu_q11_;
+
+        float delta_w = w_now_ - w_last_;
+        inertial_ = torque_step * dt / fabs(delta_w);
+        w_last_ = w_now_;
+
+        current_torque_sign *= -1.0f;
+        float torque_command = current_torque_sign * TORQUE_AMPLITUDE;
+        controller_.input_torque_ = torque_command;
+
+        osDelay(SWITCH_TIME_MS);
+
+        
+        
+    }
+
+    set_step_dir_active(config_.enable_step_dir && config_.step_dir_always_on);
+    stop_closed_loop_control();
+
     return check_for_errors();
 }

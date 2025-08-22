@@ -119,6 +119,9 @@ public:
     OutputPort<float> pos_estimate_ = 0.0f; // [turn]
     OutputPort<float> vel_estimate_ = 0.0f; // [turn/s]
 
+    float vel_estimate_rad_ = 0.0f; // [rad/s]
+    int16_t vel_estimate_rad_pu_q11_ =0;
+
     float gear_vel_estimate_rad_ = 0.0f; // [rad/s] 
     int16_t gear_vel_estimate_rad_pu_q11_ =0 ;
 
