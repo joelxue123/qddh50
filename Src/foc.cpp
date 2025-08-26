@@ -145,12 +145,12 @@ float FieldOrientedController::load_luenberger_observer(void) {
     // ✅ 静态观测器状态变量
     static float x1_hat = 0.0f;                    // 估计的机械角速度 [rad/s]
     static float x2_hat = 0.0f;                    // 估计的负载转矩 [Nm]
-    static bool observer_initialized = false;
+
     static uint32_t update_count = 0;
     static float innovation_filtered = 0.0f;       // 滤波后的观测误差
     
     // ✅ 观测器设计参数
-    float bandwidth_hz = 10.0f;                    // 观测器带宽 [Hz]
+    float bandwidth_hz = 5.0f;                    // 观测器带宽 [Hz]
     float damping_ratio = 0.9f;                 // 阻尼比 (临界阻尼)
     
     // ✅ 系统参数
@@ -181,16 +181,24 @@ float FieldOrientedController::load_luenberger_observer(void) {
     // ✅ 获取输入和测量
     float motor_torque =  Iq_measured_filter_;     // 电机转矩 [Nm]
     float measured_velocity = *phase_vel_ * 0.1f;  // 机械角速度 [rad/s]
+    static float measured_velocity_filtered = 0.0f;
     
     // ✅ 观测器初始化
     if (!observer_initialized) {
         x1_hat = measured_velocity;  // 初始速度设为测量值
         x2_hat = 0.0f;              // 初始负载转矩为0
         innovation_filtered = 0.0f;
+        measured_velocity_filtered = 0.0f;
         observer_initialized = true;
         return x2_hat;
     }
     
+
+    
+    measured_velocity_filtered += 0.1f * (measured_velocity - measured_velocity_filtered); 
+
+
+
     // ✅ 实现两状态Luenberger观测器
     // 系统模型:
     // dx1/dt = -B/J*x1 + 1/J*motor_torque - 1/J*x2  (机械速度方程)
@@ -201,10 +209,10 @@ float FieldOrientedController::load_luenberger_observer(void) {
     // dx2_hat/dt = L2*(y - x1_hat)
     
     // ✅ 计算观测误差 (新息)
-    float innovation = measured_velocity - x1_hat;
+    float innovation = measured_velocity_filtered - x1_hat;
     
     // ✅ 观测误差滤波 (减少噪声影响)
-    innovation_filtered += 0.1f * (innovation - innovation_filtered);
+    innovation_filtered += 0.01f * (innovation - innovation_filtered);
     
     // ✅ 预测步骤 (基于系统动力学)
     float dx1_dt = (-B/J) * x1_hat + (1.0f/J) * motor_torque - (1.0f/J) * x2_hat;
@@ -522,7 +530,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         iq_ = Iq_setpoint;
         id_ = Id_setpoint;
 
-      //  Iq_setpoint += Tor_load_;
+       Iq_setpoint += Tor_load_;
 
         float Ierr_d = Id_setpoint - Idq->first;
         float Ierr_q = Iq_setpoint - Idq->second;

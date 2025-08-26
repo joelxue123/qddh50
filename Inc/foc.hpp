@@ -40,7 +40,7 @@ public:
 
     // Config - these values are set while this controller is inactive
     std::optional<float2D> pi_gains_; // [V/A, V/As] should be auto set after resistance and inductance measurement
-    float I_measured_report_filter_k_ = 0.8f;
+    float I_measured_report_filter_k_ = 0.1f;
 
     // Inputs
     bool enable_current_control_src_ = false;
@@ -145,7 +145,7 @@ public:
         float Ebeta_hat = 0.0f;        // q轴扩展状态（反电动势/扰动）
     };
     ObserverState state_;
-
+    bool observer_initialized = false;
 
 
 };

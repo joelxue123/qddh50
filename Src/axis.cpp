@@ -170,11 +170,11 @@ bool Axis::set_offset(void) {
     if(current_state_ != AXIS_STATE_IDLE)
         return false;
     encoder_.config_.Gearoffset = encoder_.gear_single_turn_abs_;
-    
+    config_.motor_offset = encoder_.pos_abs_;
     encoder_.GearboxOutputEncoder_count_in_cpr_ = 0;
     encoder_ . GearboxOutputEncoder_turns_ =0;
     encoder_.first_init_cnt_ =5;
-    config_.motor_offset = encoder_.pos_abs_;
+    
     return true;
 };
 
@@ -583,6 +583,7 @@ bool Axis::start_closed_loop_control() {
         motor_.current_control_.Idq_setpoint_src_.connect_to(&motor_.Idq_setpoint_);
         motor_.current_control_.Vdq_setpoint_src_.connect_to(&motor_.Vdq_setpoint_);
 
+        motor_.current_control_.observer_initialized = false;
         // phase
         OutputPort<float>* phase_src =  &encoder_.phase_;
         motor_.current_control_.phase_src_.connect_to(phase_src);
@@ -750,6 +751,7 @@ void Axis::run_state_machine_loop() {
             case AXIS_STATE_IDLE: {
                 motor_.config_.R_wL_FF_enable  = false;
                 run_idle_loop();
+                motor_.current_control_.observer_initialized = false;
                 status = true;
             } break;
 
@@ -892,7 +894,7 @@ bool Axis::inertial_test_cb() {
     
     // ✅ 简单测试参数
     const float TORQUE_AMPLITUDE = 3.0f;        // ±5Nm力矩
-    const uint32_t SWITCH_TIME_MS = 50;         // 50ms切换时间（FreeRTOS友好）
+    const uint32_t SWITCH_TIME_MS = 20;         // 50ms切换时间（FreeRTOS友好）
     const uint32_t TOTAL_TEST_TIME_MS = 3000;   // 总测试时间3秒
     const uint32_t SAMPLE_DELAY_MS = 10;        // 10ms采样间隔
     
