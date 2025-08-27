@@ -563,7 +563,7 @@ bool Axis::start_closed_loop_control() {
     uint32_t mask = cpu_enter_critical();
     {
 
-            
+        open_loop_controller_.enabled_ = false;    
         controller_.pos_estimate_circular_src_.connect_to(&encoder_.pos_circular_);
         controller_.pos_estimate_linear_src_.connect_to(&encoder_.pos_estimate_);
         controller_.vel_estimate_src_.connect_to(&encoder_.gear_vel_estimate_rad_);

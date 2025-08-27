@@ -37,7 +37,7 @@ public:
     void abc_sign_calculation(float phase , float *a, float *b, float *c);
     float luenberger_observer();
     float load_luenberger_observer();
-
+    float simple_linear_load_compensation(float abs_phase_vel);
     // Config - these values are set while this controller is inactive
     std::optional<float2D> pi_gains_; // [V/A, V/As] should be auto set after resistance and inductance measurement
     float I_measured_report_filter_k_ = 0.1f;

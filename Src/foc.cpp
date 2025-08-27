@@ -150,7 +150,7 @@ float FieldOrientedController::load_luenberger_observer(void) {
     static float innovation_filtered = 0.0f;       // 滤波后的观测误差
     
     // ✅ 观测器设计参数
-    float bandwidth_hz = 5.0f;                    // 观测器带宽 [Hz]
+    float bandwidth_hz = 0.1f;                    // 观测器带宽 [Hz]
     float damping_ratio = 0.9f;                 // 阻尼比 (临界阻尼)
     
     // ✅ 系统参数
@@ -322,7 +322,36 @@ float simple_phase_filter(float raw_phase) {
     
     return filtered_phase ;
 }
+// 在你的foc.cpp中添加简单的线性补偿函数
 
+float FieldOrientedController::simple_linear_load_compensation(float abs_phase_vel) {
+    // ✅ 简单的分段线性补偿表
+    // 基于你现有的数据点: 30->600, 100->450, 200->350, 400->500
+    
+    if (abs_phase_vel <= 30.0f) {
+        // 0-30 rad/s: 0
+        return 0;
+    }
+    else if (abs_phase_vel <= 100.0f) {
+        // 30-100 rad/s: 线性从1000到600
+        float ratio = (abs_phase_vel - 30.0f) / (100.0f - 30.0f);
+        return 1000.0f + ratio * (600.0f - 1000.0f);
+    }
+    else if (abs_phase_vel <= 200.0f) {
+        // 100-200 rad/s: 线性从600到450
+        float ratio = (abs_phase_vel - 100.0f) / (200.0f - 100.0f);
+        return 600.0f + ratio * (450.0f - 600.0f);
+    }
+    else if (abs_phase_vel <= 400.0f) {
+        // 200-400 rad/s: 线性从450到500
+        float ratio = (abs_phase_vel - 200.0f) / (400.0f - 200.0f);
+        return 450.0f + ratio * (500.0f - 450.0f);
+    }
+    else {
+        // 400+ rad/s: 保持500
+        return 500.0f;
+    }
+}
 
 ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         uint32_t output_timestamp, std::optional<float2D>* mod_alpha_beta,
@@ -530,7 +559,17 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         iq_ = Iq_setpoint;
         id_ = Id_setpoint;
 
-       Iq_setpoint += Tor_load_;
+        float abs_phase_vel = fabs(phase_vel);
+        float dir = phase_vel > 0 ? 1 : -1;
+
+       // Tor_load_ = simple_linear_load_compensation(abs_phase_vel);
+       // Tor_load_ *= dir;
+       // Tor_load_ *= 0.001f;
+
+       // Iq_setpoint += Tor_load_;
+
+        
+
 
         float Ierr_d = Id_setpoint - Idq->first;
         float Ierr_q = Iq_setpoint - Idq->second;
@@ -601,7 +640,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     elec_angle_ = luenberger_observer();
 
 
-    float abs_phase_vel = fabs(phase_vel);
+    
 
     // 在get_alpha_beta_output中使用
     float raw_encoder_phase = phase;  // 保存原始编码器相位
@@ -626,10 +665,11 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         phase_error_ -= 2 * M_PI;
     }
 
-if(abs_phase_vel > 1000)
-{
-  //  phase  = elec_angle_;
-}
+    float abs_phase_vel = fabs(phase_vel);
+    if(abs_phase_vel > 1000)
+    {
+    //  phase  = elec_angle_;
+    }
 
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
