@@ -460,7 +460,8 @@ bool Encoder::run_offset_calibration() {
         }
         osDelay(1);
     }
-
+     is_ready_ = true;
+     config_.pre_calibrated = true;
      config_.offset  = pos_abs_;
      return true;
 

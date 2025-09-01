@@ -645,7 +645,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
 
   
     float vbus_voltage_raw = get_adc_voltage_channel(0) *VBUS_S_DIVIDER_RATIO;
-    vbus_voltage +=  0.1f * (vbus_voltage_raw - vbus_voltage);
+    vbus_voltage +=  1.0f * (vbus_voltage_raw - vbus_voltage);
  
 
     axis.motor_.current_meas_cb(timestamp);
