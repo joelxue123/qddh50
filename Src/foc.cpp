@@ -506,7 +506,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
 
-    elec_angle_ = luenberger_observer();
+    //elec_angle_ = luenberger_observer();
 
     float abs_phase_vel = fabs(phase_vel);
 
@@ -541,6 +541,11 @@ if(abs_phase_vel > 1000)
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
 
+    if (pwm_phase < -M_PI) {
+        pwm_phase += 2 * M_PI;
+    } else if (pwm_phase > M_PI) {
+        pwm_phase -= 2 * M_PI;
+    }
 
 
     float c_p = 0.0f;
