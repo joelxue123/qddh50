@@ -74,8 +74,8 @@ public:
         float motor_torque_base = 60.0f; // [Nm]
         float calibration_current = 4.0f;    // [A]
         float resistance_calib_max_voltage = 16.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.
-        float phase_inductance = 0.0002f;        // to be set by measure_phase_inductance
-        float phase_resistance = 0.3f;        // to be set by measure_phase_resistance
+        float phase_inductance = 0.00035f;        // to be set by measure_phase_inductance
+        float phase_resistance = 0.58f;        // to be set by measure_phase_resistance
         float torque_constant = 0.06f;         // [Nm/A] for PM motors, [Nm/A^2] for induction motors. Equal to 8.27/Kv of the motor
         int32_t direction = 1;                // 1 or -1 (0 = unspecified)
         MotorType motor_type = MOTOR_TYPE_HIGH_CURRENT;
