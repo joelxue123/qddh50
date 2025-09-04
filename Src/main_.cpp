@@ -107,6 +107,7 @@ int odrive_main(void) {
     motor.setup();
     odCAN.start_can_server();
     system_stats_.fully_booted = true;
+    board_config.magic = 0x0902;
 
     return 0;
 }

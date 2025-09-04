@@ -72,10 +72,10 @@ public:
         uint16_t pole_pairs = 10;
         uint16_t gear_ratio = 25;
         float motor_torque_base = 60.0f; // [Nm]
-        float calibration_current = 4.0f;    // [A]
+        float calibration_current = 5.0f;    // [A]
         float resistance_calib_max_voltage = 16.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.
-        float phase_inductance = 0.00035f;        // to be set by measure_phase_inductance
-        float phase_resistance = 0.58f;        // to be set by measure_phase_resistance
+        float phase_inductance = 0.00045f;        // to be set by measure_phase_inductance
+        float phase_resistance = 0.50f;        // to be set by measure_phase_resistance
         float torque_constant = 0.06f;         // [Nm/A] for PM motors, [Nm/A^2] for induction motors. Equal to 8.27/Kv of the motor
         int32_t direction = 1;                // 1 or -1 (0 = unspecified)
         MotorType motor_type = MOTOR_TYPE_HIGH_CURRENT;
@@ -98,7 +98,7 @@ public:
         float CURRENT2TORQUE_COEFF_NEGATIVE[NUM_LINEARITY_SEG]={1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};  // 负向电流-力矩系数
 
         bool R_wL_FF_enable = false; // Enable feedforwards for R*I and w*L*I terms
-        bool weakening_enable = true; // Enable feedforward for bEMF
+        bool weakening_enable = false; // Enable feedforward for bEMF
 
      
         float I_bus_hard_min = -INFINITY;

@@ -23,11 +23,11 @@ class ThermistorCurrentLimiter;
 class Axis : public ODriveIntf::AxisIntf{
 public:
     struct LockinConfig_t {
-        float current = 3.0f;           // [A]
+        float current = 5.0f;           // [A]
         float ramp_time = 0.4f;          // [s]
         float ramp_distance = 1 * M_PI;  // [rad]
         float accel = 20.0f;     // [rad/s^2]
-        float vel = 20.0f; // [rad/s]
+        float vel = 5.0f; // [rad/s]
         float finish_distance = 100.0f;  // [rad]
         bool finish_on_vel = false;
         bool finish_on_distance = false;
@@ -339,7 +339,10 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     bool reset_zero_pos_ = false;
     int16_t open_loop_encoder_pos_ = 0;
     int16_t encoder_erro_ = 0;
-
+    int16_t final_erro_ =0;
+    int16_t positive_erro_ =0;
+    int16_t negative_erro_ =0;
+    int16_t dir=0;
 
     bool is_gear_position_used_ = true;
     int16_t * pos_src_ = nullptr;

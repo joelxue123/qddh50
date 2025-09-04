@@ -10,6 +10,8 @@ void OpenLoopController::update(uint32_t timestamp) {
     static int16_t last_index = 0;
     static bool calibration_reset = false;
 
+
+
     if(enabled_ == false)
     {
         return;
@@ -45,15 +47,22 @@ void OpenLoopController::update(uint32_t timestamp) {
     total_distance_ = total_distance_.previous().value_or(0.0f) + phase_vel * dt;
 
 
-
-
-
+    float dir = 0;
+    if(target_vel_ >0)
+    {
+        dir =1;
+    }
+    if(target_vel_ < 0)
+    {
+        dir = -1;
+    }
+    axis_->dir = dir *1000;
     
     total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 10.f );
 
     if(true  == wrapped_enabled_)
     {
-        if((last_total_distance_wrapped_ - total_distance_wrapped_) > 3.0f )
+        if(dir*( last_total_distance_wrapped_ - total_distance_wrapped_ ) > 3.0f )
         {
             total_distance_ = total_distance_wrapped_ * 10;
         }
@@ -74,30 +83,51 @@ void OpenLoopController::update(uint32_t timestamp) {
         {
             axis_->encoder_erro_ += 32768;
         }
-
         
-        if(last_total_distance_wrapped2_ - axis_->encoder_.pos_abs_  > 32000 )
+        
+        if( dir*(last_total_distance_wrapped2_ - axis_->encoder_.pos_abs_  )> 32000 )
         {
             init_gear_pos_ =   int16_t(total_distance_wrapped_ *32768/PI);
             calibration_reset = true;
         }
 
         // 计算标定点索引（编码器位置的高8位）
-        uint8_t current_index = axis_->encoder_.pos_abs_ >> 8;
+        uint8_t current_index = (axis_->encoder_.pos_abs_ & 0xffff) >> 8;
 
         // 更新标定数据
         if ((current_index != last_index || calibration_reset) && (!axis_->encoder_.config_.applyencoder_error_table)) {
             
             if(current_index < 256)
             {
-                axis_->encoder_.config_.encoder_error_table_[current_index] = (int16_t)axis_->encoder_erro_;
+                if(dir > 0)
+                {
+                    axis_->encoder_.positive_erro[current_index] = (int16_t)axis_->encoder_erro_;
+                }
+                else if(dir < 0)
+                {
+                    axis_->encoder_.negative_erro[current_index] = (int16_t)axis_->encoder_erro_;
+                }
+
+                axis_->final_erro_ =  (axis_->encoder_.positive_erro[current_index] +  axis_->encoder_.negative_erro[current_index]);
+                if(axis_->final_erro_ > 30000)
+                {
+                axis_->final_erro_ -= 32768;
+                }
+
+                if(axis_->final_erro_ < -30000)
+                {
+                axis_->final_erro_ += 32768;
+                }
+
+                axis_->encoder_.config_.encoder_error_table_[current_index] = axis_->final_erro_/2;
             }
             
             last_index = current_index;
             calibration_reset = false;
         
         }
-
+        axis_->positive_erro_ = axis_->encoder_.positive_erro[current_index];
+        axis_->negative_erro_ = axis_->encoder_.negative_erro[current_index];
         last_total_distance_wrapped2_ =  axis_->encoder_.pos_abs_;
 
 
