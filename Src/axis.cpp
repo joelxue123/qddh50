@@ -461,6 +461,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     open_loop_controller_.target_voltage_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL ? 0.0f : lockin_config.current;
     open_loop_controller_.target_vel_ = 0;
     open_loop_controller_.total_distance_ = 0.0f;
+    open_loop_controller_.initial_phase_ = 0.0f;
     open_loop_controller_.enabled_ = true;
 
     motor_.current_control_.enable_current_control_src_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL;
@@ -481,9 +482,41 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
 
+    open_loop_controller_.target_vel_ = lockin_config.vel;
+
+    for (size_t i = 0; i < (size_t)( 2000); ++i) {
+    if (!motor_.is_armed_) {
+        return false; // TODO: return "disarmed" error code
+    }
+    if (requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+        motor_.disarm();
+        return false; // TODO: return "aborted" error code
+    }
+    osDelay(1);
+}
+
+        // scan forward
+    while ((requested_state_ == Axis::AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
+        int16_t encoder_phase = encoder_.pos_abs_ ;
+        
+        if (encoder_phase < 100 && encoder_phase > -100) {
+            open_loop_controller_.target_vel_ = 0;
+            break;
+        }
+
+        osDelay(0);
+    }
 
 
     for (size_t i = 0; i < (size_t)( 500); ++i) {
+
+    open_loop_controller_.phase_ = 0.0f;
+    open_loop_controller_.target_vel_ = 0;
+     open_loop_controller_.total_distance_ = 0.0f;
+     open_loop_controller_.last_total_distance_wrapped_ = 0;
+     open_loop_controller_.initial_phase_ = 0.0f;
+     open_loop_encoder_pos_ = 0;
+
         if (!motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }

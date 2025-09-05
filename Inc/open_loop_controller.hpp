@@ -10,7 +10,7 @@ class Axis;
 class OpenLoopController : public ComponentBase {
 public:
     void update(uint32_t timestamp) final;
-
+    void filter_error(int16_t* error, int16_t *filter_error,int n_ticks, int window);
     // Config
     float max_current_ramp_ = INFINITY; // [A/s]
     float max_voltage_ramp_ = INFINITY; // [V/s]

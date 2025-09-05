@@ -357,6 +357,7 @@ bool Encoder::run_offset_calibration() {
         config_.calib_scan_distance = 20.0f * M_PI; // [rad]
         config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
 
+        config_.offset = 0;
 
         float max_current_ramp = axis_->motor_.config_.calibration_current / start_lock_duration * 2.0f;
         axis_->open_loop_controller_.max_current_ramp_ = max_current_ramp;
@@ -782,6 +783,8 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            pos_abs_ -= config_.offset;
+
             if( true == config_.applyencoder_error_table)
             {
                 uint8_t index_low = (pos_abs_ >> 8) & 0xff;
@@ -1005,7 +1008,7 @@ bool Encoder::update() {
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
     //// run encoder count interpolation
-    int16_t corrected_enc = count_in_cpr_ - config_.offset;
+    int16_t corrected_enc = count_in_cpr_;
     int16_t elec_enc = corrected_enc * axis_->motor_.config_.pole_pairs;
     
     phase_q32_ = (int32_t)elec_enc <<16;

@@ -4,6 +4,35 @@
 #include "axis.hpp"
 #include "encoder.hpp"
 
+void OpenLoopController::filter_error(int16_t* error, int16_t *filter_error,int n_ticks, int window){
+	float window_buffer[window];
+	memset(window_buffer, 0, window*sizeof(float));
+	float window_sum = 0;
+	int buffer_index = 0;
+	// fill the inital window buffer
+	for (int i = 0; i < window; i++) {
+		int ind = n_ticks - window/2 -1 + i;
+		window_buffer[i] = error[ind % n_ticks];
+		window_sum += window_buffer[i];
+	}
+	// calculate the moving average
+
+	for (int i = 0; i < n_ticks; i++)
+	{
+		// Update buffer
+		window_sum -= window_buffer[buffer_index];
+		window_buffer[buffer_index] = error[( i + window/2 ) %n_ticks];
+		window_sum += window_buffer[buffer_index];
+		// update the buffer index
+		buffer_index = (buffer_index + 1) % window;
+
+		// Update filtered error
+		filter_error[i] = window_sum / (float)window;
+		// update the mean value
+
+	}
+
+}
 
 void OpenLoopController::update(uint32_t timestamp) {
     static float last_total_distance_wrapped2_ =0;
@@ -70,26 +99,21 @@ void OpenLoopController::update(uint32_t timestamp) {
 
 
     last_total_distance_wrapped_ = total_distance_wrapped_;
+    int16_t encoder_phase = axis_->encoder_.pos_abs_ ;
     
-    
-        axis_->open_loop_encoder_pos_ = int16_t(total_distance_wrapped_ *32768/PI)  - init_gear_pos_;
-        axis_->encoder_erro_ =  axis_->open_loop_encoder_pos_ -  axis_->encoder_.pos_abs_ ;
-        if(axis_->encoder_erro_ > 30000)
+        axis_->open_loop_encoder_pos_ = int16_t(total_distance_wrapped_ *32768/PI) ;
+        axis_->encoder_erro_ =  axis_->open_loop_encoder_pos_ -  encoder_phase ;
+        while(axis_->encoder_erro_ > 16384)
         {
             axis_->encoder_erro_ -= 32768;
         }
 
-        if(axis_->encoder_erro_ < -30000)
+        while(axis_->encoder_erro_ < -16384)
         {
             axis_->encoder_erro_ += 32768;
         }
         
-        
-        if( dir*(last_total_distance_wrapped2_ - axis_->encoder_.pos_abs_  )> 32000 )
-        {
-            init_gear_pos_ =   int16_t(total_distance_wrapped_ *32768/PI);
-            calibration_reset = true;
-        }
+    
 
         // 计算标定点索引（编码器位置的高8位）
         uint8_t current_index = (axis_->encoder_.pos_abs_ & 0xffff) >> 8;
@@ -108,18 +132,18 @@ void OpenLoopController::update(uint32_t timestamp) {
                     axis_->encoder_.negative_erro[current_index] = (int16_t)axis_->encoder_erro_;
                 }
 
-                axis_->final_erro_ =  (axis_->encoder_.positive_erro[current_index] +  axis_->encoder_.negative_erro[current_index]);
-                if(axis_->final_erro_ > 30000)
+                float final_erro =  (axis_->encoder_.positive_erro[current_index] +  axis_->encoder_.negative_erro[current_index]);
+                if(final_erro > 30000)
                 {
-                axis_->final_erro_ -= 32768;
+                    final_erro -= 32768;
                 }
 
-                if(axis_->final_erro_ < -30000)
+                if(final_erro < -30000)
                 {
-                axis_->final_erro_ += 32768;
+                    final_erro += 32768;
                 }
 
-                axis_->encoder_.config_.encoder_error_table_[current_index] = axis_->final_erro_/2;
+                axis_->encoder_.config_.encoder_error_table_[current_index] = (int16_t)axis_->encoder_erro_;
             }
             
             last_index = current_index;
@@ -128,6 +152,12 @@ void OpenLoopController::update(uint32_t timestamp) {
         }
         axis_->positive_erro_ = axis_->encoder_.positive_erro[current_index];
         axis_->negative_erro_ = axis_->encoder_.negative_erro[current_index];
+        axis_->final_erro_ = axis_->encoder_.config_.encoder_error_table_[current_index];
+
+        filter_error(axis_->encoder_.positive_erro,  axis_->encoder_.positive_erro_filter, 256, 8);
+        filter_error(axis_->encoder_.negative_erro,  axis_->encoder_.negative_erro_filter, 256, 8);
+        axis_->filter_err0_ = (axis_->encoder_.positive_erro_filter[current_index] + axis_->encoder_.negative_erro_filter[current_index]) /2;
+        axis_->encoder_.encoder_error_filter_[current_index] = axis_->filter_err0_ ;
         last_total_distance_wrapped2_ =  axis_->encoder_.pos_abs_;
 
 

@@ -46,6 +46,7 @@ public:
         uint8_t mt600_reg_value_ = 195; // default value for MT600 encoder 199
         bool  applyencoder_error_table = false;
         int16_t encoder_error_table_[256];
+        
         // custom setters
         Encoder* parent = nullptr;
         void set_use_index(bool value) { use_index = value; parent->set_idx_subscribe(); }
@@ -108,7 +109,7 @@ public:
     float calib_scan_response_ = 0; // debug report from offset calib
     float expected_encoder_delta_ = 0;
     float calib_erro_ = 0;
-    int32_t pos_abs_ = 0;
+    int16_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
 
@@ -149,6 +150,8 @@ public:
     float sincos_sample_s_ = 0.0f;
     float sincos_sample_c_ = 0.0f;
 
+
+    int16_t encoder_error_filter_[256];
     bool abs_spi_init();
     bool abs_485_init();
     bool abs_start_transaction();
@@ -191,6 +194,9 @@ public:
 
     int16_t negative_erro[256] = {0};
     int16_t positive_erro[256] = {0};
+
+    int16_t negative_erro_filter[256] = {0};
+    int16_t positive_erro_filter[256] = {0};
     
 };
 
