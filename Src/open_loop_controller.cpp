@@ -56,7 +56,11 @@ void OpenLoopController::update(uint32_t timestamp) {
     {
         dir = -1;
     }
-    axis_->dir = dir *1000;
+    else
+    {
+        dir = 0;
+    }
+
     
     total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 10.f );
 
@@ -109,12 +113,12 @@ void OpenLoopController::update(uint32_t timestamp) {
                 }
 
                 axis_->final_erro_ =  (axis_->encoder_.positive_erro[current_index] +  axis_->encoder_.negative_erro[current_index]);
-                if(axis_->final_erro_ > 30000)
+                if(axis_->final_erro_ > 16384)
                 {
                 axis_->final_erro_ -= 32768;
                 }
 
-                if(axis_->final_erro_ < -30000)
+                if(axis_->final_erro_ < -16384)
                 {
                 axis_->final_erro_ += 32768;
                 }

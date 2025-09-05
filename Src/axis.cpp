@@ -481,7 +481,43 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
 
+        for (size_t i = 0; i < (size_t)( 500); ++i) {
+        if (!motor_.is_armed_) {
+            return false; // TODO: return "disarmed" error code
+        }
+        if (requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+            motor_.disarm();
+            return false; // TODO: return "aborted" error code
+        }
+        osDelay(1);
+    }
 
+    while ((requested_state_ == AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
+
+        for (size_t i = 0; i < (size_t)( 256); ++i) {
+
+
+            for (size_t j = 0; j < (size_t)( 256); ++j) {
+                if (!motor_.is_armed_) {
+                    return false; // TODO: return "disarmed" error code
+                }
+                if (requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+                    motor_.disarm();
+                    return false; // TODO: return "aborted" error code
+                }
+
+
+                open_loop_controller_.target_vel_ = 0;
+                open_loop_controller_.initial_phase_ = 10 * (i*256 + j);
+                open_loop_controller_.phase_ = open_loop_controller_.initial_phase_;
+
+                osDelay(1);
+            }
+
+            osDelay(100);
+        }
+
+    }
 
     for (size_t i = 0; i < (size_t)( 500); ++i) {
         if (!motor_.is_armed_) {
