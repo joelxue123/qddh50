@@ -230,10 +230,10 @@ void UART_ParseFrame_(uint8_t* pdata) {
 		{	
 			 
 
-			// 获取当前状态
+			// 获取当前状态c
 			
 			int16_t target_pos  =    axis.open_loop_encoder_pos_;
-			int16_t current_pos = axis.encoder_erro_;
+			int16_t current_pos = axis.encoder_.pos_abs_;
 			int16_t target_vel =    axis.final_erro_;
 			int16_t current_vel =     axis.dir;
 			int16_t target_cur =     axis.positive_erro_*1.1f;

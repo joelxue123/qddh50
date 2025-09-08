@@ -119,7 +119,7 @@ void OpenLoopController::update(uint32_t timestamp) {
                 axis_->final_erro_ += 32768;
                 }
 
-                axis_->encoder_.config_.encoder_error_table_[current_index] = axis_->final_erro_/2;
+                axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
             }
             
             last_index = current_index;
