@@ -481,7 +481,9 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     bool success = false;
     float dir = lockin_config.vel >= 0.0f ? 1.0f : -1.0f;
 
-        for (size_t i = 0; i < (size_t)( 500); ++i) {
+
+
+    for (size_t i = 0; i < (size_t)( 5000); ++i) {
         if (!motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }
@@ -492,12 +494,14 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         osDelay(1);
     }
 
+    int32_t poles = 10;
     while ((requested_state_ == AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
 
+        float dir =1;
         for (size_t i = 0; i < (size_t)( 256); ++i) {
 
 
-            for (size_t j = 0; j < (size_t)( 256); ++j) {
+            for (size_t j = 0; j < (size_t)( 32); j++) {
                 if (!motor_.is_armed_) {
                     return false; // TODO: return "disarmed" error code
                 }
@@ -506,16 +510,59 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
                     return false; // TODO: return "aborted" error code
                 }
 
+            // ✅ 调整位置索引计算以适应32步长
+            uint32_t position_index = i * 32 + j;  // 0到8191
+            
+            // ✅ 重新计算电角度相位以保持10个电周期覆盖
+            float electrical_phase = (float)position_index * poles * 2.0f * M_PI / 8192.0f;
 
                 open_loop_controller_.target_vel_ = 0;
-                open_loop_controller_.initial_phase_ = 10 * (i*256 + j);
+                open_loop_controller_.initial_phase_ = electrical_phase;
+                open_loop_controller_.phase_ = open_loop_controller_.initial_phase_;
+                open_loop_controller_.total_distance_wrapped_ = open_loop_controller_.initial_phase_;
+
+                osDelay(0);
+            }
+            osDelay(100);
+            
+            encoder_.positive_erro[i] = (int16_t)encoder_erro_;
+            osDelay(1);
+
+        }
+
+        osDelay(300);
+
+        dir = -1;
+        encoder_.negative_erro[255] = (int16_t)encoder_erro_;
+        for (size_t i = 0; i < (size_t)( 255); ++i) {
+
+            for (size_t j = 0; j < (size_t)( 32); j++) {
+                if (!motor_.is_armed_) {
+                    return false; // TODO: return "disarmed" error code
+                }
+                if (requested_state_ != Axis::AXIS_STATE_UNDEFINED) {
+                    motor_.disarm();
+                    return false; // TODO: return "aborted" error code
+                }
+
+   // ✅ 反向索引计算调整
+            uint32_t reverse_index = (255 - i) * 32 + (30 - j);  // 从8191到0
+            float electrical_phase = (float)reverse_index * poles * 2.0f * M_PI / 8192.0f;
+
+                open_loop_controller_.target_vel_ = 0;
+                open_loop_controller_.initial_phase_ = electrical_phase;
                 open_loop_controller_.phase_ = open_loop_controller_.initial_phase_;
 
-                osDelay(1);
+                osDelay(0);
             }
-
             osDelay(100);
+            
+            encoder_.negative_erro[254-i] = (int16_t)encoder_erro_;
+            osDelay(1);
         }
+
+        osDelay(300);
+
 
     }
 
