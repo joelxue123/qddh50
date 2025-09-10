@@ -444,10 +444,7 @@ bool Encoder::run_offset_calibration() {
         axis_->motor_.disarm();
         return false;
     }
-    axis_->open_loop_controller_.phase_ = 0.0f;
-    axis_->open_loop_controller_.phase_ = axis_->open_loop_controller_.initial_phase_ = 0;
-    axis_->open_loop_controller_.total_distance_ = 0.0f;
-    axis_->open_loop_controller_.target_vel_  =0 ;
+
 
         // go to start position of forward scan for start_lock_duration to get ready to scan
     for (size_t i = 0; i < (size_t)(start_lock_duration * 5000.0f); ++i) {
@@ -458,6 +455,12 @@ bool Encoder::run_offset_calibration() {
             axis_->motor_.disarm();
             return false; // TODO: return "aborted" error code
         }
+
+        axis_->open_loop_controller_.phase_ = 0.0f;
+        axis_->open_loop_controller_.phase_ = axis_->open_loop_controller_.initial_phase_ = 0;
+        axis_->open_loop_controller_.total_distance_ = 0.0f;
+        axis_->open_loop_controller_.target_vel_  =0 ;
+
         osDelay(1);
     }
      is_ready_ = true;
@@ -782,6 +785,9 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            pos_abs_ -= config_.offset;
+            pos_abs_ = pos_abs_ & 0xffff;
+
             if( true == config_.applyencoder_error_table)
             {
                 uint8_t index_low = (pos_abs_ >> 8) & 0xff;
@@ -1005,7 +1011,7 @@ bool Encoder::update() {
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
     //// run encoder count interpolation
-    int16_t corrected_enc = count_in_cpr_ - config_.offset;
+    int16_t corrected_enc = count_in_cpr_ ;
     int16_t elec_enc = corrected_enc * axis_->motor_.config_.pole_pairs;
     
     phase_q32_ = (int32_t)elec_enc <<16;

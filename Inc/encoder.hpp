@@ -191,6 +191,7 @@ public:
 
     int16_t negative_erro[256] = {0};
     int16_t positive_erro[256] = {0};
+    int16_t combined_erro[256] = {0};
     
 };
 
