@@ -74,8 +74,15 @@ void OpenLoopController::update(uint32_t timestamp) {
     
     phase_vel = std::clamp(target_vel_, phase_vel - max_phase_vel_ramp * dt, phase_vel + max_phase_vel_ramp * dt);
     phase_vel_ = phase_vel;
-    phase_ = wrap_pm_pi(phase + phase_vel * dt);
-    total_distance_ = total_distance_.previous().value_or(0.0f) + phase_vel * dt;
+    
+    int16_t phase_increment_q16 = (int16_t)(phase_vel * dt * 32768.0f / M_PI);
+    q16_phase_ += phase_increment_q16;  // 自动溢出包装到±π
+
+    phase_ = (float)q16_phase_ * M_PI / 32768.0f;
+
+
+    q32_total_distance_ += phase_increment_q16;
+    total_distance_ = q32_total_distance_ * M_PI / 32768.0f;
 
 
     float dir = 0;
@@ -89,13 +96,27 @@ void OpenLoopController::update(uint32_t timestamp) {
     }
     axis_->dir = dir *1000;
     
-    total_distance_wrapped_ = wrap_pm_pi(total_distance_.present().value_or(0.0f) / 10.f );
+    if(wrapped_enabled_ == true)
+    {
+        if(q32_total_distance_> 65536*10 )
+        {
+            q32_total_distance_ = q16_phase_;
+        }
+        if(q32_total_distance_ < -65536*10 )
+        {
+            q32_total_distance_ = q16_phase_;
+        }
+
+    }
+
+
+    total_distance_wrapped_ = q32_total_distance_ / 10.f;
 
 
     last_total_distance_wrapped_ = total_distance_wrapped_;
     
     
-        axis_->open_loop_encoder_pos_ = int16_t(total_distance_wrapped_ *32768/PI)  - init_gear_pos_;
+        axis_->open_loop_encoder_pos_ = int16_t(total_distance_wrapped_ );
         axis_->encoder_erro_ =  axis_->open_loop_encoder_pos_ -  axis_->encoder_.pos_abs_ ;
         if(axis_->encoder_erro_ > 16384)
         {
@@ -137,9 +158,9 @@ void OpenLoopController::update(uint32_t timestamp) {
                 axis_->final_erro_ += 32768;
                 }
 
-                
-                axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
-                filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 64);
+              //  axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
+             axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
+             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 16);
             }
             
             last_index = current_index;
@@ -148,6 +169,7 @@ void OpenLoopController::update(uint32_t timestamp) {
         }
         axis_->positive_erro_ = axis_->encoder_.positive_erro[current_index];
         axis_->negative_erro_ = axis_->encoder_.negative_erro[current_index];
+        axis_->filter_erro_ = axis_->encoder_.config_.encoder_error_table_[current_index];
         last_total_distance_wrapped2_ =  axis_->encoder_.pos_abs_;
 
 

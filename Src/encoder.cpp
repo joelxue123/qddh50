@@ -353,10 +353,13 @@ bool Encoder::run_offset_calibration() {
         axis_->open_loop_controller_.phase_vel_ = 0.0f;
         axis_->open_loop_controller_.wrapped_enabled_ = false;
         axis_->open_loop_controller_.enabled_ = true;
+        axis_->open_loop_controller_.q16_phase_ = 0;
+        axis_->open_loop_controller_.q32_total_distance_ = 0;
 
         config_.calib_scan_distance = 20.0f * M_PI; // [rad]
         config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
 
+        config_.offset = 0;
 
         float max_current_ramp = axis_->motor_.config_.calibration_current / start_lock_duration * 2.0f;
         axis_->open_loop_controller_.max_current_ramp_ = max_current_ramp;

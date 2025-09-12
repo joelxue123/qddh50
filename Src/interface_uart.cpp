@@ -234,10 +234,10 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			
 			int16_t target_pos  =    axis.open_loop_encoder_pos_;
 			int16_t current_pos = axis.encoder_.pos_abs_;
-			int16_t target_vel =    axis.final_erro_;
+			int16_t target_vel =    axis.filter_erro_;
 			int16_t current_vel =     axis.encoder_erro_;
-			int16_t target_cur =     axis.positive_erro_*1.1f;
-			int16_t current_cur =     axis.negative_erro_*1.1f;
+			int16_t target_cur =     axis.positive_erro_;
+			int16_t current_cur =     axis.negative_erro_;
 
 			int16_t temp = axis.fet_thermistor_.aux_temperature_;//vbus_voltage;
 			uint16_t erro = axis.error_;
