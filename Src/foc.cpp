@@ -506,7 +506,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     final_v_q_  = mod_q * mod_to_V;
     final_v_d_  = mod_d * mod_to_V;
 
-    //elec_angle_ = luenberger_observer();
+    elec_angle_ = luenberger_observer();
 
     float abs_phase_vel = fabs(phase_vel);
 
@@ -515,14 +515,22 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
   // phase = simple_phase_filter(raw_encoder_phase);
 
-    if (phase < -M_PI) {
-        phase += 2 * M_PI;
-    } else if (phase > M_PI) {
-        phase -= 2 * M_PI;
-    }
+
 
 
     phase1_ = raw_encoder_phase;  // 更新 phase1_ 为原始编码器相位
+
+
+    if(phase_vel < 0)
+    {
+        elec_angle_  = elec_angle_  - M_PI;
+    }
+
+    if (elec_angle_ < -M_PI) {
+        elec_angle_ += 2 * M_PI;
+    } else if (elec_angle_ > M_PI) {
+        elec_angle_ -= 2 * M_PI;
+    }
 
 
 
@@ -533,10 +541,20 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         phase_error_ -= 2 * M_PI;
     }
 
-if(abs_phase_vel > 1000)
-{
-   // phase  = elec_angle_;
-}
+
+
+    if(abs_phase_vel > 1000)
+    {
+        
+            phase  = elec_angle_;
+
+    }
+
+    if (phase < -M_PI) {
+        phase += 2 * M_PI;
+    } else if (phase > M_PI) {
+        phase -= 2 * M_PI;
+    }
 
     // Inverse park transform
     float pwm_phase = phase + phase_vel * ((float)(int32_t)(output_timestamp - ctrl_timestamp_) / (float)TIM_1_8_CLOCK_HZ);
