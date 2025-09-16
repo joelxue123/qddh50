@@ -340,7 +340,11 @@ bool get_nodeID(uint32_t &id) { id = config_.can_node_id; return true; };
     bool reset_zero_pos_ = false;
     int16_t open_loop_encoder_pos_ = 0;
     int16_t encoder_erro_ = 0;
-
+    int16_t final_erro_ =0;
+    int16_t positive_erro_ =0;
+    int16_t negative_erro_ =0;
+    int16_t filter_erro_ = 0;
+    int16_t dir=0;
 
     bool is_gear_position_used_ = true;
     int16_t * pos_src_ = nullptr;

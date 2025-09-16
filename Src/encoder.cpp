@@ -179,7 +179,7 @@ void Encoder::setup() {
     writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
- //   writeMagAlphaRegister(SPI1,0x0d, 0x0a);
+//    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
     error_ = ERROR_NONE;
 }
 
@@ -353,10 +353,13 @@ bool Encoder::run_offset_calibration() {
         axis_->open_loop_controller_.phase_vel_ = 0.0f;
         axis_->open_loop_controller_.wrapped_enabled_ = false;
         axis_->open_loop_controller_.enabled_ = true;
+        axis_->open_loop_controller_.q16_phase_ = 0;
+        axis_->open_loop_controller_.q32_total_distance_ = 0;
 
         config_.calib_scan_distance = 20.0f * M_PI; // [rad]
         config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
 
+        config_.offset = 0;
 
         float max_current_ramp = axis_->motor_.config_.calibration_current / start_lock_duration * 2.0f;
         axis_->open_loop_controller_.max_current_ramp_ = max_current_ramp;
@@ -444,10 +447,7 @@ bool Encoder::run_offset_calibration() {
         axis_->motor_.disarm();
         return false;
     }
-    axis_->open_loop_controller_.phase_ = 0.0f;
-    axis_->open_loop_controller_.phase_ = axis_->open_loop_controller_.initial_phase_ = 0;
-    axis_->open_loop_controller_.total_distance_ = 0.0f;
-    axis_->open_loop_controller_.target_vel_  =0 ;
+
 
         // go to start position of forward scan for start_lock_duration to get ready to scan
     for (size_t i = 0; i < (size_t)(start_lock_duration * 5000.0f); ++i) {
@@ -458,13 +458,18 @@ bool Encoder::run_offset_calibration() {
             axis_->motor_.disarm();
             return false; // TODO: return "aborted" error code
         }
+
+        axis_->open_loop_controller_.phase_ = 0.0f;
+        axis_->open_loop_controller_.phase_ = axis_->open_loop_controller_.initial_phase_ = 0;
+        axis_->open_loop_controller_.total_distance_ = 0.0f;
+        axis_->open_loop_controller_.target_vel_  =0 ;
+
         osDelay(1);
     }
-
-    config_.offset  = pos_abs_;
-    is_ready_ = true;
-    config_.pre_calibrated = true;
-    return true;
+     is_ready_ = true;
+     config_.pre_calibrated = true;
+     config_.offset  = pos_abs_;
+     return true;
 
 
 
@@ -783,6 +788,9 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            pos_abs_ -= config_.offset;
+            pos_abs_ = pos_abs_ & 0xffff;
+
             if( true == config_.applyencoder_error_table)
             {
                 uint8_t index_low = (pos_abs_ >> 8) & 0xff;
@@ -831,7 +839,7 @@ bool Encoder::update() {
             rawVal = *(uint32_t *)&GearboxOutputEncoder_spi_dma_rx_[0];
             sencond_pos_abs_ =  (GearboxOutputEncoder_spi_dma_rx_[2]<<16) | (GearboxOutputEncoder_spi_dma_rx_[3]<<8) | (GearboxOutputEncoder_spi_dma_rx_[4]&0xf8) ; 
             sencond_pos_abs_ >>= 8;
-           // sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反
+            sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反
 
             //sencond_pos_abs_ = apply_calibration(sencond_pos_abs_);
             
@@ -993,8 +1001,6 @@ bool Encoder::update() {
   //  gear_vel_estimate_counts_ += current_meas_period * gear_pll_ki_ * delta_pos_gear_counts;
 
     vel_estimate_ = vel_estimate_counts_ * cpr_inverse_;
-    vel_estimate_rad_ = (*vel_estimate_.present()) * TWO_PI;
-    vel_estimate_rad_pu_q11_ = vel_estimate_rad_ * 1;
     gear_vel_estimate_rad_ = (*vel_estimate_.present()) * TWO_PI*axis_->gear_ratio_inverse_;
     gear_vel_estimate_rad_pu_q11_ = gear_vel_estimate_rad_ * axis_->speed_coeff_motor2encos;
 
@@ -1008,7 +1014,7 @@ bool Encoder::update() {
     pos_estimate_rad_pu_q15_ = (int32_t)(pos_estimate_rad_ * axis_->position_coeff_motor2encos);
 
     //// run encoder count interpolation
-    int16_t corrected_enc = count_in_cpr_ - config_.offset;
+    int16_t corrected_enc = count_in_cpr_ ;
     int16_t elec_enc = corrected_enc * axis_->motor_.config_.pole_pairs;
     
     phase_q32_ = (int32_t)elec_enc <<16;

@@ -155,8 +155,8 @@ float FieldOrientedController::load_luenberger_observer(void) {
     static float innovation_filtered = 0.0f;       // 滤波后的观测误差
     
     // ✅ 观测器设计参数
-    float bandwidth_hz = 10.0f;                    // 观测器带宽 [Hz]
-    float damping_ratio = 0.9f;                 // 阻尼比 (临界阻尼)
+    float bandwidth_hz = 20.0f;                    // 观测器带宽 [Hz]
+    float damping_ratio = 1.0f;                 // 阻尼比 (临界阻尼)
     
     // ✅ 系统参数
     float J = motor_->inertial;             // 转动惯量 [kg⋅m²]
@@ -200,7 +200,7 @@ float FieldOrientedController::load_luenberger_observer(void) {
     
 
     
-    measured_velocity_filtered += 0.1f * (measured_velocity - measured_velocity_filtered); 
+    measured_velocity_filtered += 0.8f * (measured_velocity - measured_velocity_filtered); 
 
 
 
@@ -606,13 +606,15 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
 
         if(abs_phase_vel > 30)
         {
-            Tor_load_ = module_load;
+          //  Tor_load_ = module_load;
+
         }
         else
         {
             Tor_load_ = observer_load;
         }
-      //  Iq_setpoint += Tor_load_;
+        Tor_load_ = observer_load;
+        Iq_setpoint += Tor_load_;
 
 
 

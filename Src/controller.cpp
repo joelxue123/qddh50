@@ -133,8 +133,7 @@ bool Controller::update() {
     bool limited = false;
     float anticogging_pos = 0.0f;
     std::optional<float> vel_estimate = vel_estimate_src_.present();
-
-
+    
 
     if (!vel_estimate.has_value()) {
         set_error(ERROR_INVALID_ESTIMATE);
@@ -144,7 +143,14 @@ bool Controller::update() {
     pos_setpoint_ = axis_->position_coeff_encos2motor * pos_setpoint_pu_q15_ ;
     vel_setpoint_ = axis_->speed_coeff_encos2motor * vel_setpoint_pu_q11_ ;
 
-
+    if( true ==  axis_->motor_.using_old_torque_constant_)
+    {
+        input_torque_ = 0.01f * input_torque_pu_q11_;
+    }
+    else
+    {
+        input_torque_ = axis_->current_coeff_encos2motor * input_torque_pu_q11_;
+    }
 
     if( CONTROL_MODE_PVT_CONTROL == config_.control_mode )
     {
@@ -155,20 +161,10 @@ bool Controller::update() {
         kp_ = kp;
         kd_ = kd;
         
-        if( true ==  axis_->motor_.using_old_torque_constant_)
-        {
-            input_torque_ = 0.01f * input_torque_pu_q11_;
-        }
-        else
-        {
-            input_torque_ = axis_->current_coeff_encos2motor * input_torque_pu_q11_;
-        }
-
-        float pos_error  = pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_;
 
 
 
-        torque = kp*(pos_error) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_)) ;
+        torque = kp*(pos_setpoint_ - axis_->encoder_.gear_boxpos_rad_) + input_torque_ + kd*(vel_setpoint_ - (axis_->encoder_.gear_vel_estimate_rad_));
 
         float vel_gain = config_.vel_gain;
         torque = limitVel(config_.vel_limit, (axis_->encoder_.gear_vel_estimate_rad_), vel_gain, torque);
@@ -185,7 +181,6 @@ bool Controller::update() {
         }
 
         torque_output_ = torque;
-    
         return true;
     }
 

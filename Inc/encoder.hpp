@@ -191,6 +191,9 @@ public:
     constexpr float getCoggingRatio(){
         return 1.0f / 3600.0f;
     }
+    int16_t negative_erro[256] = {0};
+    int16_t positive_erro[256] = {0};
+    int16_t combined_erro[256] = {0};
 };
 
 #endif // __ENCODER_HPP
