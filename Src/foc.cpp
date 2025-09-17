@@ -94,10 +94,15 @@ float FieldOrientedController::luenberger_observer(void) {
     if (phase_vel_.has_value()) {
         omega_elec = *phase_vel_ ;  // 
     }
-    
+
+    if(omega_elec < 0)
+    {
+        final_v_alpha_ = -final_v_alpha_;
+        final_v_beta_ = -final_v_beta_;
+    }
+
     // ✅ 根据AN2590 Equation 1.4 实现观测器
-    // z_α(n+1) = (1-h)z_α(n) + (hLs/Tc - Rs)i_α(n) + hv_α(n) - ωTci_β(n)
-    // z_β(n+1) = (1-h)z_β(n) + (hLs/Tc - Rs)i_β(n) + hv_β(n) + ωTci_α(n)
+
     
     float coefficient = h * Ls / Tc - Rs;  // 计算系数 (hLs/Tc - Rs)
     float omega_Tc = omega_elec * Tc;       // ωTc项
@@ -115,9 +120,11 @@ float FieldOrientedController::luenberger_observer(void) {
                       + h * final_v_beta_ 
                       + omega_Tc * final_v_alpha_;
     
+
     // 更新观测器状态
     z_alpha = z_alpha_new;
     z_beta = z_beta_new;
+
 
         // ✅ 根据AN2590 Equation 1.5 计算估计的反电动势
     // e_α(n) = z_α(n) - hLs/Tc * i_α(n) + ωLs * i_β(n)
@@ -133,7 +140,7 @@ float FieldOrientedController::luenberger_observer(void) {
     state_.Ealpha_hat = estimated_bemf_alpha;      // 存储α轴内部状态
     state_.Ebeta_hat = estimated_bemf_beta;       // 存储β轴内部状态
 
-    float elec_angle = -1.0f*fast_atan2(estimated_bemf_alpha, estimated_bemf_beta);
+    float elec_angle = fast_atan2(-estimated_bemf_alpha,estimated_bemf_beta)  ;
 
     return elec_angle;
 }
@@ -270,9 +277,12 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     if (Ialpha_beta_measured_.has_value()) {
         auto [Ialpha, Ibeta] = *Ialpha_beta_measured_;
         float I_phase = phase;
-        float c_I = 0.0f;
-        float s_I = 0.0f;
-        cordic_sin_cos(I_phase, &s_I, &c_I);
+        // float c_I = 0.0f;
+        // float s_I = 0.0f;
+        // cordic_sin_cos(I_phase, &s_I, &c_I);
+
+        float c_I = our_arm_cos_f32(I_phase);
+        float s_I = our_arm_sin_f32(I_phase);
         
 
         Idq = {
@@ -507,6 +517,10 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     final_v_d_  = mod_d * mod_to_V;
 
     elec_angle_ = luenberger_observer();
+    if(phase_vel < 0)
+    {
+      //  elec_angle_  = elec_angle_  - M_PI;
+    }
 
     float abs_phase_vel = fabs(phase_vel);
 
@@ -521,23 +535,21 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     phase1_ = raw_encoder_phase;  // 更新 phase1_ 为原始编码器相位
 
 
-    if(phase_vel < 0)
-    {
-        elec_angle_  = elec_angle_  - M_PI;
-    }
 
-    if (elec_angle_ < -M_PI) {
+    while (elec_angle_ < -M_PI) {
         elec_angle_ += 2 * M_PI;
-    } else if (elec_angle_ > M_PI) {
+    };
+    while (elec_angle_ > M_PI) {
         elec_angle_ -= 2 * M_PI;
     }
 
 
 
     phase_error_ = phase1_ - elec_angle_;
-    if (phase_error_ < -M_PI) {
+    while (phase_error_ < -M_PI) {
         phase_error_ += 2 * M_PI;
-    } else if (phase_error_ > M_PI) {
+    };
+    while (phase_error_ > M_PI) {
         phase_error_ -= 2 * M_PI;
     }
 
@@ -546,7 +558,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     if(abs_phase_vel > 1000)
     {
         
-            phase  = elec_angle_;
+        //    phase  = elec_angle_;
 
     }
 
@@ -566,9 +578,12 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     }
 
 
-    float c_p = 0.0f;
-    float s_p = 0.0f;
-    cordic_sin_cos(pwm_phase, &s_p, &c_p);
+    // float c_p = 0.0f;
+    // float s_p = 0.0f;
+    // cordic_sin_cos(pwm_phase, &s_p, &c_p);
+
+    float c_p = our_arm_cos_f32(pwm_phase);
+    float s_p = our_arm_sin_f32(pwm_phase);
 
 
     float mod_alpha = c_p * mod_d - s_p * mod_q;
@@ -577,6 +592,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     // Report final applied voltage in stationary frame (for sensorless estimator)
     final_v_alpha_ = mod_to_V * mod_alpha;
     final_v_beta_ = mod_to_V * mod_beta;
+
 
     *mod_alpha_beta = {mod_alpha, mod_beta};
 
