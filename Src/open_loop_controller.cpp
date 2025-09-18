@@ -17,7 +17,7 @@ void OpenLoopController::filter_error(int16_t* error, int16_t *filter_error,int 
 		window_sum += window_buffer[i];
 	}
 	// calculate the moving average
-
+    error_mean_ = 0;
 	for (int i = 0; i < n_ticks; i++)
 	{
 		// Update buffer
@@ -30,8 +30,14 @@ void OpenLoopController::filter_error(int16_t* error, int16_t *filter_error,int 
 		// Update filtered error
 		filter_error[i] = window_sum / (float)window;
 		// update the mean value
-
+        error_mean_ += filter_error[i] / n_ticks;
 	}
+    for (int i = 0; i < n_ticks; i++)
+	{
+		//filter_error[i] += error_mean_;
+	}
+
+
 
 }
 
@@ -158,9 +164,11 @@ void OpenLoopController::update(uint32_t timestamp) {
                 axis_->final_erro_ += 32768;
                 }
 
-               axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
-            // axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
-            // filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 16);
+            //   axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
+             axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
+             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 32);
+            
+
             }
             
             last_index = current_index;

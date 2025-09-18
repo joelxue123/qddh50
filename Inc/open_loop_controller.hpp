@@ -40,7 +40,7 @@ public:
     float last_total_distance_wrapped_ = 0.0f; // [turns]
 
     bool enabled_ = false;
-
+    float error_mean_ = 0;
     Axis* axis_ = nullptr; // set by Axis constructor
     int16_t init_gear_pos_ = 0;
 };

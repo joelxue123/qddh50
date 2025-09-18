@@ -798,9 +798,9 @@ bool Encoder::update() {
                 uint8_t fraction = pos_abs_ & 0xff;
                 
                 // 线性插值获得精确的误差值
-                int16_t error_low = config_.encoder_error_table_[index_low];
-                int16_t error_high = config_.encoder_error_table_[index_high];
-                int16_t error = error_low + ((error_high - error_low) * fraction) / 256;
+                int16_t error_low = config_.encoder_error_table_[index_low]  ;
+                int16_t error_high = config_.encoder_error_table_[index_high]  ;
+                int16_t error = error_low + ((error_high - error_low) * fraction) /256;
     
                 pos_abs_ += error;
                 pos_abs_ = pos_abs_ & 0xffff;
