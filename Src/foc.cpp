@@ -412,6 +412,8 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Id_measured_filter_ += I_measured_report_filter_k_ * (Id_measured_ - Id_measured_filter_);      
         Iq_measured_filter_ += I_measured_report_filter_k_ * (Iq_measured_ - Iq_measured_filter_);
 
+        Iq_measured_filter2_ += 0.00001 * (Iq_measured_ - Iq_measured_filter2_);
+
     } else {
         Id_measured_ = 0.0f;
         Iq_measured_ = 0.0f;

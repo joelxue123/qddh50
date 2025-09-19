@@ -82,6 +82,7 @@ public:
     float Iq_measured_; // [A]
     float Id_measured_filter_ = 0.0f; // [A] - filtered d-axis current
     float Iq_measured_filter_ = 0.0f; // [A]
+    float Iq_measured_filter2_ = 0.0f; // [A]
 
     int16_t q_iq_measured_; // [A]
     int16_t q_id_measured_; // [A]

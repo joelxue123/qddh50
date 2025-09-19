@@ -237,7 +237,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			int16_t target_vel =     axis.motor_.current_control_.final_v_q_*100;
 			int16_t current_vel =   axis.motor_.current_control_.dec_vq_*100;
 			int16_t target_cur =   axis.motor_.current_control_.Iq_measured_filter_ * 1000;
-			int16_t current_cur =     axis.motor_.current_control_.Iq_measured_filter_ * 1000;
+			int16_t current_cur =     axis.motor_.current_control_.Iq_measured_filter2_ * 1000;
 
 			
 
