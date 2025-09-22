@@ -179,7 +179,7 @@ void Encoder::setup() {
     writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
     readMagAlphaRegister(SPI1,0X02);
     writeMagAlphaRegister(SPI1,0x03, 0x02);
-//    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
+    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
     error_ = ERROR_NONE;
 }
 
@@ -788,6 +788,7 @@ bool Encoder::update() {
 
             set_cs_high();
             pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            pos_abs_= config_.cpr - pos_abs_ ; //取反
             pos_abs_ -= config_.offset;
             pos_abs_ = pos_abs_ & 0xffff;
 
@@ -839,7 +840,7 @@ bool Encoder::update() {
             rawVal = *(uint32_t *)&GearboxOutputEncoder_spi_dma_rx_[0];
             sencond_pos_abs_ =  (GearboxOutputEncoder_spi_dma_rx_[2]<<16) | (GearboxOutputEncoder_spi_dma_rx_[3]<<8) | (GearboxOutputEncoder_spi_dma_rx_[4]&0xf8) ; 
             sencond_pos_abs_ >>= 8;
-            //sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反
+            sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反
 
             //sencond_pos_abs_ = apply_calibration(sencond_pos_abs_);
             

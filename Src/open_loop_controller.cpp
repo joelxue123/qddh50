@@ -160,7 +160,7 @@ void OpenLoopController::update(uint32_t timestamp) {
 
               //  axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
              axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
-             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 16);
+             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 32);
             }
             
             last_index = current_index;

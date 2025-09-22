@@ -576,14 +576,14 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
         case 5:
         {
             // 扇区4,5: C相电流采样窗口小，使用A相和B相采样
-            int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
-            int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phB_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phA_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phA;
             int32_t phC_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
             axis.motor_.current_meas_.Q16_phB = phB_calibrated ;
             axis.motor_.current_meas_.Q16_phC = -(phA_calibrated + phB_calibrated);
-            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
-            axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phA_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phA; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
         }
             break;
@@ -592,14 +592,14 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
         case 1:
         {
             // 扇区6,1: A相电流采样窗口小，使用B相和C相采样
-            int32_t phB_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phA_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phA;
             int32_t phC_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phC;
-            int32_t phA_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phA;
+            int32_t phB_calibrated = adc2_raw2 - axis.motor_.DC_calib_.Q16_phB;
             axis.motor_.current_meas_.Q16_phB = phB_calibrated ;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
             axis.motor_.current_meas_.Q16_phA = -(phB_calibrated + phC_calibrated);
-            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phA;
-            axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw2  - axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phA_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phA; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值    
         }      
             break;
@@ -607,14 +607,14 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
         case 3:
         {
             // 扇区2,3: B相电流采样窗口小，使用A相和C相采样
-            int32_t phA_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
+            int32_t phB_calibrated = adc2_raw - axis.motor_.DC_calib_.Q16_phB;
             int32_t phC_calibrated = adc1_raw - axis.motor_.DC_calib_.Q16_phC;
-            int32_t phB_calibrated =  adc2_raw2 - axis.motor_.DC_calib_.Q16_phB;
+            int32_t phA_calibrated =  adc2_raw2 - axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phA = phA_calibrated;
             axis.motor_.current_meas_.Q16_phC = phC_calibrated;
             axis.motor_.current_meas_.Q16_phB =  -(phA_calibrated + phC_calibrated);
-            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phA;
-            axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值
+            axis.motor_.current_meas_.Q16_phB_raw  = adc2_raw  - axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw2 - axis.motor_.DC_calib_.Q16_phA; // 记录原始电流测量值
             axis.motor_.current_meas_.Q16_phC_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phC; // 记录原始电流测量值 
         }
             break;
@@ -622,8 +622,8 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
         default:
         {
 
-            axis.motor_.current_meas_.Q16_phA = adc2_raw - axis.motor_.DC_calib_.Q16_phA;
-            axis.motor_.current_meas_.Q16_phB = adc1_raw -axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phB = adc2_raw - axis.motor_.DC_calib_.Q16_phB;
+            axis.motor_.current_meas_.Q16_phA = adc1_raw -axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phC = adc2_raw2 -axis.motor_.DC_calib_.Q16_phC;
             axis.motor_.current_meas_.Q16_phA_raw  = adc2_raw   - axis.motor_.DC_calib_.Q16_phA;
             axis.motor_.current_meas_.Q16_phB_raw  = adc1_raw  - axis.motor_.DC_calib_.Q16_phB; // 记录原始电流测量值

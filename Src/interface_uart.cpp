@@ -232,8 +232,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 
 			// 获取当前状态
 			
-			int16_t target_pos  =   vbus_voltage*10;
-			int16_t current_pos = axis.encoder_.sencond_pos_abs_;
+			int16_t target_pos  =   axis.encoder_.sencond_pos_abs_;
+			int16_t current_pos = axis.encoder_.pos_abs_;
 			int16_t target_vel =     axis.motor_.current_control_.final_v_q_*100;
 			int16_t current_vel =   axis.motor_.current_control_.dec_vq_*100;
 			int16_t target_cur =   axis.motor_.current_control_.Iq_measured_filter_ * 1000;
