@@ -153,6 +153,7 @@ void Encoder::setup() {
    // HAL_TIM_Encoder_Start(hw_config_.timer, TIM_CHANNEL_ALL);
    // set_idx_subscribe();
 
+    error_ = ERROR_NONE;
     update_pll_gains();
 
     if (config_.pre_calibrated) {
@@ -177,10 +178,15 @@ void Encoder::setup() {
 
 
     writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
-    readMagAlphaRegister(SPI1,0X02);
+    uint8_t ret = readMagAlphaRegister(SPI1,0X02);
+    if(ret != config_.mt600_reg_value_)
+    {
+        set_error(ERROR_NO_RESPONSE);
+    }
+    
     writeMagAlphaRegister(SPI1,0x03, 0x02);
 //    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
-    error_ = ERROR_NONE;
+    
 }
 
 
