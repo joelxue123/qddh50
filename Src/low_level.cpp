@@ -659,81 +659,88 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.pwm_update_cb(timestamp + TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1));
 
 // 在PWM更新时调用这个函数
-   
+   static uint8_t last_sector =5;
     uint8_t next_sector = axis.motor_.current_sector_;
-    switch (next_sector) {
-        case 1:
-        case 6:
-                // 重新配置ADC
-                ADC1->JSQR = (uint32_t)(
-                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                    (0x06 << 9) |                    // B相(通道6)
-                    (0x0UL << ADC_JSQR_JL_Pos)
-                );
-                ADC2->JSQR = (uint32_t)(
-                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                    (0x08 << 9) | (0X07 <<15) |               // C相(通道8)
-                    (0x1UL << ADC_JSQR_JL_Pos)
-                );
 
-            break;
-            
-        case 2:
-        case 3:
-            // 扇区2,3: B相占空比可能很小
-            // B相窗口太小，使用A相和C相
-            ADC1->JSQR = (uint32_t)(
-                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                (0x08 << 9) |                    // C相(通道8)
-                (0x0UL << ADC_JSQR_JL_Pos)       // 1个转换
-            );
-            ADC2->JSQR = (uint32_t)(
-                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                (0x07 << 9) |    (0X06 <<15) |             // A相(通道7)
-                (0x1UL << ADC_JSQR_JL_Pos)       // 1个转换
-            );
-            break;
-        case 4:
-        case 5:
-                // C相窗口太小，使用A相和B相
+    if (next_sector != last_sector) {
+        last_sector = next_sector;
+
+        switch (next_sector) {
+            case 1:
+            case 6:
+                    // 重新配置ADC
+                    ADC1->JSQR = (uint32_t)(
+                        (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                        (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                        (0x06 << 9) |                    // B相(通道6)
+                        (0x0UL << ADC_JSQR_JL_Pos)
+                    );
+                    ADC2->JSQR = (uint32_t)(
+                        (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                        (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                        (0x08 << 9) | (0X07 <<15) |               // C相(通道8)
+                        (0x1UL << ADC_JSQR_JL_Pos)
+                    );
+
+                break;
+                
+            case 2:
+            case 3:
+                // 扇区2,3: B相占空比可能很小
+                // B相窗口太小，使用A相和C相
                 ADC1->JSQR = (uint32_t)(
                     (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
                     (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                    (0x06 << 9) |                    // B相(通道6)
+                    (0x08 << 9) |                    // C相(通道8)
                     (0x0UL << ADC_JSQR_JL_Pos)       // 1个转换
                 );
                 ADC2->JSQR = (uint32_t)(
                     (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
                     (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                    (0x07 << 9) |    (0X08 <<15) |                  // A相(通道7)
+                    (0x07 << 9) |    (0X06 <<15) |             // A相(通道7)
                     (0x1UL << ADC_JSQR_JL_Pos)       // 1个转换
                 );
-            break;
+                break;
+            case 4:
+            case 5:
+                    // C相窗口太小，使用A相和B相
+                    ADC1->JSQR = (uint32_t)(
+                        (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                        (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                        (0x06 << 9) |                    // B相(通道6)
+                        (0x0UL << ADC_JSQR_JL_Pos)       // 1个转换
+                    );
+                    ADC2->JSQR = (uint32_t)(
+                        (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                        (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                        (0x07 << 9) |    (0X08 <<15) |                  // A相(通道7)
+                        (0x1UL << ADC_JSQR_JL_Pos)       // 1个转换
+                    );
+                break;
 
-        default:
-                    // 3. 配置注入序列
-            ADC2->JSQR = (uint32_t)(
-                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                (0x07 << 9) | (0X08 <<15) |
-                (0x1UL << ADC_JSQR_JL_Pos)
-            );
+            default:
+                        // 3. 配置注入序列
+                ADC2->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x07 << 9) | (0X08 <<15) |
+                    (0x1UL << ADC_JSQR_JL_Pos)
+                );
+                
+                // 3. 配置注入序列
+                ADC1->JSQR = (uint32_t)(
+                    (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
+                    (0x1UL << ADC_JSQR_JEXTEN_Pos) |
+                    (0x06 << 9) |
+                    (0x0UL << ADC_JSQR_JL_Pos)
+                );
             
-            // 3. 配置注入序列
-            ADC1->JSQR = (uint32_t)(
-                (LL_ADC_INJ_TRIG_EXT_TIM1_TRGO & ADC_JSQR_JEXTSEL) |
-                (0x1UL << ADC_JSQR_JEXTEN_Pos) |
-                (0x06 << 9) |
-                (0x0UL << ADC_JSQR_JL_Pos)
-            );
-        
-            break;
+                break;
+        }
     }
 
+
+    
 
 
     LL_TIM_SetTriggerOutput(TIM1, LL_TIM_TRGO_OC4REF);
