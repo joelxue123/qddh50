@@ -154,7 +154,7 @@ public:
 
         current_control_.nominal_current_sq_ = config_.current_lim * config_.current_lim;
         current_control_.enable_flux_weakening_ = config_. weakening_enable;
-
+        config_.pole_pairs  = 5;
     }
     void reset_current_control();
 

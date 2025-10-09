@@ -46,7 +46,7 @@ void OpenLoopController::update(uint32_t timestamp) {
     static float last_total_distance_wrapped2_ =0;
     static int16_t last_index = 0;
     static bool calibration_reset = false;
-
+    static int32_t  poles = 5;
 
 
     if(enabled_ == false)
@@ -88,7 +88,11 @@ void OpenLoopController::update(uint32_t timestamp) {
 
 
     q32_total_distance_ += phase_increment_q16;
+    
     total_distance_ = q32_total_distance_ * M_PI / 32768.0f;
+
+    q32_total_distance_no_wrap_ += phase_increment_q16;
+    total_distance_no_wrap_ = q32_total_distance_no_wrap_ * M_PI / 32768.0f;
 
 
     float dir = 0;
@@ -104,11 +108,11 @@ void OpenLoopController::update(uint32_t timestamp) {
     
     if(wrapped_enabled_ == true)
     {
-        if(q32_total_distance_> 65536*10 )
+        if(q32_total_distance_> 65536*poles )
         {
             q32_total_distance_ = q16_phase_;
         }
-        if(q32_total_distance_ < -65536*10 )
+        if(q32_total_distance_ < -65536*poles )
         {
             q32_total_distance_ = q16_phase_;
         }
@@ -116,7 +120,7 @@ void OpenLoopController::update(uint32_t timestamp) {
     }
 
 
-    total_distance_wrapped_ = q32_total_distance_ / 10.f;
+    total_distance_wrapped_ = (float)q32_total_distance_ / poles;
 
 
     last_total_distance_wrapped_ = total_distance_wrapped_;
@@ -166,7 +170,7 @@ void OpenLoopController::update(uint32_t timestamp) {
 
             //   axis_->encoder_.config_.encoder_error_table_[current_index] =  (int16_t)axis_->encoder_erro_;
              axis_->encoder_.combined_erro[current_index] =  (int16_t)axis_->final_erro_;
-             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256, 32);
+             filter_error(axis_->encoder_.combined_erro,  axis_->encoder_.config_.encoder_error_table_, 256,6);
             
 
             }

@@ -463,6 +463,9 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     open_loop_controller_.total_distance_ = 0.0f;
     open_loop_controller_.enabled_ = true;
 
+    open_loop_controller_.q32_total_distance_no_wrap_ = 0;
+    open_loop_controller_.total_distance_no_wrap_ = 0.0f;
+
     motor_.current_control_.enable_current_control_src_ = motor_.config_.motor_type != Motor::MOTOR_TYPE_GIMBAL;
     motor_.current_control_.Idq_setpoint_src_.connect_to(&open_loop_controller_.Idq_setpoint_);
     motor_.current_control_.Vdq_setpoint_src_.connect_to(&open_loop_controller_.Vdq_setpoint_);
@@ -483,7 +486,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
 
 
-    for (size_t i = 0; i < (size_t)( 2000); ++i) {
+    for (size_t i = 0; i < (size_t)( 1000); ++i) {
         if (!motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }
@@ -512,9 +515,9 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
         
             // scan forward
-    float calib_scan_distance = 80.0f * M_PI;
+    float calib_scan_distance = 60.0f * M_PI;
     while ((requested_state_ == Axis::AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
-        bool reached_target_dist = open_loop_controller_.total_distance_.any().value_or(-INFINITY) >= calib_scan_distance;
+        bool reached_target_dist = open_loop_controller_.total_distance_no_wrap_ >= calib_scan_distance;
         if (reached_target_dist) {
             break;
         }
@@ -524,7 +527,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
     // waiting for 5000ms
         // go to start position of forward scan for start_lock_duration to get ready to scan
-    for (size_t i = 0; i < (size_t)(2000.0f); ++i) {
+    for (size_t i = 0; i < (size_t)(1000.0f); ++i) {
 
         open_loop_controller_.phase_ = 0;
         open_loop_controller_.phase_ = open_loop_controller_.initial_phase_ = 0;
@@ -545,7 +548,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
                 // scan backward
     calib_scan_distance = 0;
     while ((requested_state_ == Axis::AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
-        bool reached_target_dist = open_loop_controller_.total_distance_.any().value_or(INFINITY) <= calib_scan_distance;
+        bool reached_target_dist = open_loop_controller_.total_distance_no_wrap_ <= calib_scan_distance;
         if (reached_target_dist) {
             break;
         }
@@ -555,7 +558,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
 
         // go to start position of forward scan for start_lock_duration to get ready to scan
-    for (size_t i = 0; i < (size_t)(2000.0f); ++i) {
+    for (size_t i = 0; i < (size_t)(1000.0f); ++i) {
         if (!motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }
@@ -589,7 +592,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         asm volatile ("" ::: "memory");
         osDelay(1);
         
-
+        break;
 
 
         

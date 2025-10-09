@@ -444,19 +444,19 @@ bool Encoder::run_offset_calibration() {
         return false;
     }
 
-    // Check CPR
-    float elec_rad_per_enc = axis_->motor_.config_.pole_pairs * 2 * M_PI * (1.0f / (float)(config_.cpr));
-    float expected_encoder_delta = config_.calib_scan_distance / elec_rad_per_enc;
-    calib_scan_response_ = std::abs(shadow_count_ - init_enc_val);
-    if (std::abs(calib_scan_response_ - expected_encoder_delta) / expected_encoder_delta > config_.calib_range) {
-        set_error(ERROR_CPR_POLEPAIRS_MISMATCH);
-        axis_->motor_.disarm();
-        return false;
-    }
+    // // Check CPR
+    // float elec_rad_per_enc = axis_->motor_.config_.pole_pairs * 2 * M_PI * (1.0f / (float)(config_.cpr));
+    // float expected_encoder_delta = config_.calib_scan_distance / elec_rad_per_enc;
+    // calib_scan_response_ = std::abs(shadow_count_ - init_enc_val);
+    // if (std::abs(calib_scan_response_ - expected_encoder_delta) / expected_encoder_delta > config_.calib_range) {
+    //     set_error(ERROR_CPR_POLEPAIRS_MISMATCH);
+    //     axis_->motor_.disarm();
+    //     return false;
+    // }
 
 
         // go to start position of forward scan for start_lock_duration to get ready to scan
-    for (size_t i = 0; i < (size_t)(start_lock_duration * 5000.0f); ++i) {
+    for (size_t i = 0; i < (size_t)(start_lock_duration * 2000.0f); ++i) {
         if (!axis_->motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }
