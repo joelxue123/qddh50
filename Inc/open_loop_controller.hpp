@@ -39,6 +39,10 @@ public:
     float total_distance_wrapped_ = 0.0f; // [turns]
     float last_total_distance_wrapped_ = 0.0f; // [turns]
 
+    int32_t q32_total_distance_no_wrap_ = 0;    // 不卷模的32位总距离
+    float total_distance_no_wrap_ = 0.0f;       // 对应的浮点数总距离
+
+
     bool enabled_ = false;
     float error_mean_ = 0;
     Axis* axis_ = nullptr; // set by Axis constructor
