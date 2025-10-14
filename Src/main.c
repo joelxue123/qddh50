@@ -573,10 +573,8 @@ static void MX_ADC2_Init(void)
   LL_GPIO_Init(CURRENT_W_PORT, &GPIO_InitStruct);
 
 
-  GPIO_InitStruct.Pin = M1_TEMPERATURE_Pin;
-  GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
-  LL_GPIO_Init(M1_TEMPERATURE_GPIO_Port, &GPIO_InitStruct);
+
+  
 
   /* USER CODE BEGIN ADC2_Init 1 */
 
@@ -1557,7 +1555,18 @@ static void MX_SPI1_Init(void)
 
         // 在 MX_SPI1_Init 函数中 LL_GPIO_Init(GPIOD, &GPIO_InitStruct) 后添加：
     LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
-    
+
+    GPIO_InitStruct.Pin =  SPI1_Pin_CS_2; //CS
+    GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+    GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
+    GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    LL_GPIO_Init(SPI1_Pin_CS_2_Port, &GPIO_InitStruct);
+
+        // 在 MX_SPI1_Init 函数中 LL_GPIO_Init(GPIOD, &GPIO_InitStruct) 后添加：
+    LL_GPIO_SetOutputPin(SPI1_Pin_CS_2_Port, SPI1_Pin_CS_2); // 设置 CS 初始为高电平（非激活）
+
+
     SPI_InitStruct.TransferDirection = LL_SPI_FULL_DUPLEX;
     SPI_InitStruct.Mode = LL_SPI_MODE_MASTER;
     SPI_InitStruct.DataWidth = LL_SPI_DATAWIDTH_16BIT;

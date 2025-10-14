@@ -15,20 +15,32 @@ Encoder::Encoder(const EncoderHardwareConfig_t& hw_config,
 
 }
 
-void Encoder::set_cs_high(void)
+void Encoder::set_cs_high(int port)
 {
     if(mode_ & MODE_FLAG_ABS)
     {  
-        LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
         LL_GPIO_SetOutputPin(SPI3_Pin_CS_Port, SPI3_Pin_CS); // 设置 CS 初始为低电平（激活）
     }    
+
+
+    LL_GPIO_SetOutputPin(spi_cs1_config.port, spi_cs1_config.pin);
+    LL_GPIO_SetOutputPin(spi_cs2_config.port, spi_cs2_config.pin);
+    
 }
 
-void Encoder::set_cs_low(void)
+
+void Encoder::set_cs_low(int port)
 {
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
     LL_GPIO_ResetOutputPin(SPI3_Pin_CS_Port, SPI3_Pin_CS); // 设置 CS 初始为低电平（激活）
 
+    if(port == 1)
+    {
+        LL_GPIO_ResetOutputPin(spi_cs1_config.port, spi_cs1_config.pin); // 激活 CS
+    }
+    else if(port == 2)
+    {
+        LL_GPIO_ResetOutputPin(spi_cs2_config.port, spi_cs2_config.pin); // 激活 CS
+    }
 }
 
 
@@ -74,7 +86,7 @@ uint16_t SPI_RW(SPI_TypeDef *spi_hardware, uint16_t data) {
 
 
 
-uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
+uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware, SpiCsConfig &spi_cs_config,uint8_t address)
 {
 
     uint8_t txData[4];
@@ -84,18 +96,18 @@ uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
     txData[2]=0x00;
     txData[3]=0x00;
 
-    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    LL_GPIO_ResetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为低电平（激活）
     vTaskDelay(0);
 
     int16_t header =   (txData[0] <<8) | txData[1] ;
     SPI_RW(spi_hardware,header);
 
 
-    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    LL_GPIO_ResetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为低电平（激活）
     vTaskDelay(0);
 
     uint16_t ret =  0 ;
@@ -108,7 +120,7 @@ uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address)
 }
 
 
-uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address, uint8_t value)
+uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,  SpiCsConfig &spi_cs_config,uint8_t address, uint8_t value)
 {
     uint8_t txData[6];
 
@@ -121,25 +133,25 @@ uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,uint8_t address, uint8_t
 
 
 
-    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    LL_GPIO_ResetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为低电平（激活）
     vTaskDelay(0);
 
     int16_t header =   (txData[0] <<8) | txData[1] ;
     SPI_RW(spi_hardware,header);
 
-    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    LL_GPIO_ResetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为低电平（激活）
     vTaskDelay(0);
 
     int16_t data = (txData[2] <<8) | txData[3] ;
     SPI_RW(spi_hardware,data);
 
-    LL_GPIO_SetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为高电平（非激活）
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
-    LL_GPIO_ResetOutputPin(SPI1_Pin_CS_Port, SPI1_Pin_CS); // 设置 CS 初始为低电平（激活）
+    LL_GPIO_ResetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为低电平（激活）
     vTaskDelay(0);
 
     SPI_RW(spi_hardware,0x0000);
@@ -177,14 +189,24 @@ void Encoder::setup() {
     GearboxOutputEncoder_cpr_inverse_ = 1.0f / config_.GearboxOutputEncoder_cpr;
 
 
-    writeMagAlphaRegister(SPI1,0x02, config_.mt600_reg_value_);  // 180 - 200
-    uint8_t ret = readMagAlphaRegister(SPI1,0X02);
+    writeMagAlphaRegister(SPI1,spi_cs1_config,0x02, config_.mt600_reg_value_);  // 180 - 200
+    uint8_t ret = readMagAlphaRegister(SPI1,spi_cs1_config,0X02);
     if(ret != config_.mt600_reg_value_)
     {
-        set_error(ERROR_NO_RESPONSE);
+      //  set_error(ERROR_NO_RESPONSE);
     }
-    
-    writeMagAlphaRegister(SPI1,0x03, 0x02);
+
+    writeMagAlphaRegister(SPI1,spi_cs1_config,0x03, 0x02);
+
+    writeMagAlphaRegister(SPI1,spi_cs2_config,0x02, config_.mt600_reg_value_);  // 180 - 200
+    ret = readMagAlphaRegister(SPI1,spi_cs2_config,0X02);
+    if(ret != config_.mt600_reg_value_)
+    {
+      //  set_error(ERROR_NO_RESPONSE);
+    }
+
+    writeMagAlphaRegister(SPI1,spi_cs2_config,0x03, 0x02);
+
 //    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
     
 }
@@ -193,9 +215,11 @@ void Encoder::setup() {
 void Encoder::update_mt600_reg(uint8_t reg_value)
 {
     config_.is_high_speed_encode_query_enabled = false;
-    writeMagAlphaRegister(SPI1,0x02, reg_value);  // 180 - 200
-    writeMagAlphaRegister(SPI1,0x03, 0x02);
-    
+    writeMagAlphaRegister(SPI1,spi_cs1_config,0x02, reg_value);  // 180 - 200
+    writeMagAlphaRegister(SPI1,spi_cs1_config,0x03, 0x02);
+    writeMagAlphaRegister(SPI1,spi_cs2_config,0x02, reg_value);  // 180 - 200
+    writeMagAlphaRegister(SPI1,spi_cs2_config,0x03, 0x02);
+
     config_.is_high_speed_encode_query_enabled = true;
 
 }
@@ -366,6 +390,7 @@ bool Encoder::run_offset_calibration() {
         config_.calib_scan_omega = 2.0f * M_PI; // rad/s electrical
 
         config_.offset = 0;
+        offset2 = 0;
 
         float max_current_ramp = axis_->motor_.config_.calibration_current / start_lock_duration * 2.0f;
         axis_->open_loop_controller_.max_current_ramp_ = max_current_ramp;
@@ -475,6 +500,7 @@ bool Encoder::run_offset_calibration() {
      is_ready_ = true;
      config_.pre_calibrated = true;
      config_.offset  = pos_abs_;
+     offset2  = ma600_2_pos;
      return true;
 
 
@@ -555,6 +581,9 @@ void Encoder::sample_now() {
 }
 
 bool Encoder::abs_spi_init(){
+
+
+
     return true;
 }
 
@@ -579,6 +608,13 @@ void Encoder::set_spi_enable(void)
 
         motor_spi_cs_port_ = SPI1_Pin_CS_Port;
         motor_spi_cs_pin_ = SPI1_Pin_CS;
+
+        spi_cs1_config.port = SPI1_Pin_CS_Port;
+        spi_cs1_config.pin = SPI1_Pin_CS;
+
+        spi_cs2_config.port = SPI1_Pin_CS_2_Port;
+        spi_cs2_config.pin = SPI1_Pin_CS_2;
+
         GearboxOutputEncoder_spi_cs_port_ = SPI3_Pin_CS_Port;
         GearboxOutputEncoder_spi_cs_pin_ = SPI3_Pin_CS;
         // Init cs pin
@@ -618,8 +654,18 @@ bool Encoder::abs_start_transaction(){
 
     if(config_.is_high_speed_encode_query_enabled == false)
     return true;
+    
+    set_cs_low(ma600_cs); 
 
-    set_cs_low();
+    if(ma600_cs == 1)
+    {
+        ma600_cs = 2;
+    }
+    else if(ma600_cs == 2)
+    {
+        ma600_cs = 1;
+    }
+
     if (mode_ & MODE_FLAG_485_ABS){
         abs_485_start_transaction();
     }
@@ -722,10 +768,18 @@ void Encoder::abs_spi_cs_pin_init(){
     // Decode cs pin
     motor_spi_cs_port_ = SPI1_Pin_CS_Port;
     motor_spi_cs_pin_ = SPI1_Pin_CS;
+
+    spi_cs1_config.port = SPI1_Pin_CS_Port;
+    spi_cs1_config.pin = SPI1_Pin_CS;
+
+    spi_cs2_config.port = SPI1_Pin_CS_2_Port;
+    spi_cs2_config.pin = SPI1_Pin_CS_2;
+
     GearboxOutputEncoder_spi_cs_port_ = SPI3_Pin_CS_Port;
     GearboxOutputEncoder_spi_cs_pin_ = SPI3_Pin_CS;
     // Init cs pin
     HAL_GPIO_DeInit(motor_spi_cs_port_, motor_spi_cs_pin_);
+    HAL_GPIO_DeInit(spi_cs2_config.port, spi_cs2_config.pin);
     HAL_GPIO_DeInit(GearboxOutputEncoder_spi_cs_port_, GearboxOutputEncoder_spi_cs_pin_);
     GPIO_InitTypeDef GPIO_InitStruct;
     GPIO_InitStruct.Pin = motor_spi_cs_pin_;
@@ -734,11 +788,18 @@ void Encoder::abs_spi_cs_pin_init(){
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(motor_spi_cs_port_, &GPIO_InitStruct);
 
+    GPIO_InitStruct.Pin = spi_cs2_config.pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(spi_cs2_config.port, &GPIO_InitStruct);
+
     GPIO_InitStruct.Pin = GearboxOutputEncoder_spi_cs_pin_;
     HAL_GPIO_Init(GearboxOutputEncoder_spi_cs_port_, &GPIO_InitStruct);
 
     // Write pin high
     HAL_GPIO_WritePin(motor_spi_cs_port_, motor_spi_cs_pin_, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(spi_cs2_config.port, spi_cs2_config.pin, GPIO_PIN_SET);
     HAL_GPIO_WritePin(GearboxOutputEncoder_spi_cs_port_, GearboxOutputEncoder_spi_cs_pin_, GPIO_PIN_SET);
 }
 
@@ -791,11 +852,30 @@ bool Encoder::update() {
             return true;
 
             uint32_t rawVal = SPI1->DR;
+            
 
-            set_cs_high();
-            pos_abs_  = ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+            set_cs_high(1);
+            if(ma600_cs == 1)
+            {
+                ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
+                ma600_1_pos = (ma600_1_pos  - 16384 + 65536);
+                ma600_1_pos &= 0xffff;
+            }
+            else
+            {
+                ma600_2_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+                ma600_2_pos &= 0xffff;
+            }
+            
+
+            int32_t diff = ma600_2_pos - ma600_1_pos;
+            if (diff > 32768) diff -= 65536;
+            if (diff < -32768) diff += 65536;
+
+            pos_abs_ = ma600_1_pos + diff/2;
             pos_abs_ -= config_.offset;
             pos_abs_ = pos_abs_ & 0xffff;
+
 
             if( true == config_.applyencoder_error_table)
             {
@@ -812,7 +892,10 @@ bool Encoder::update() {
                 pos_abs_ = pos_abs_ & 0xffff;
 
             }
+            
             //pos_abs_ = config_.cpr - pos_abs_; //取反
+
+
 
             bool encoder_error_detected = false;
             

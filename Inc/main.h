@@ -145,8 +145,7 @@ void Error_Handler(void);
 #define M1_OPAMP2_OUT_GPIO_Port GPIOA
 #define M1_CURR_SHUNT_V_Pin LL_GPIO_PIN_7
 #define M1_CURR_SHUNT_V_GPIO_Port GPIOA
-#define M1_TEMPERATURE_Pin LL_GPIO_PIN_4
-#define M1_TEMPERATURE_GPIO_Port GPIOC
+
 #define M1_OPAMP2_EXT_GAIN_Pin LL_GPIO_PIN_5
 #define M1_OPAMP2_EXT_GAIN_GPIO_Port GPIOC
 #define M1_CURR_SHUNT_W_Pin LL_GPIO_PIN_0
@@ -198,6 +197,8 @@ void Error_Handler(void);
 #define SPI1_Pin_MOSI_Port  GPIOA
 #define SPI1_Pin_CS         LL_GPIO_PIN_4
 #define SPI1_Pin_CS_Port    GPIOA
+#define SPI1_Pin_CS_2         LL_GPIO_PIN_4
+#define SPI1_Pin_CS_2_Port    GPIOC
 
 
 /* SPI3 Pin Definitions */

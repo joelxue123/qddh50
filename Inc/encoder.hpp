@@ -10,7 +10,10 @@
 
 
 class Axis;
-
+struct SpiCsConfig {
+    GPIO_TypeDef* port;
+    uint32_t pin;
+};
 
 class Encoder : public ODriveIntf::EncoderIntf {
 public:
@@ -54,6 +57,7 @@ public:
         void set_is_high_speed_encode_query_enabled (bool value) { is_high_speed_encode_query_enabled = value; parent->set_spi_enable(); }
 
     };
+
 
 
     Encoder(const EncoderHardwareConfig_t& hw_config,
@@ -108,9 +112,14 @@ public:
     float calib_scan_response_ = 0; // debug report from offset calib
     float expected_encoder_delta_ = 0;
     float calib_erro_ = 0;
+
+    int32_t ma600_1_pos =0;
+    int32_t ma600_2_pos =0;
     int32_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
+
+    int32_t offset2 = 0;
 
     int16_t sector_ = 0;
     int16_t motor_pos_in_sector_ = 0;
@@ -157,8 +166,8 @@ public:
     void abs_spi_cb();
     void abs_spi_cs_pin_init();
     void abs_485_cs_pin_init();
-    void set_cs_high(void);
-    void set_cs_low(void);
+    void set_cs_high(int port);
+    void set_cs_low(int port);
 
     uint8_t abs_spi_dma_tx_[4] = {0x00,0x00,0x00,0x00};
     uint8_t abs_spi_dma_rx_[4];
@@ -176,6 +185,15 @@ public:
 
     GPIO_TypeDef* motor_spi_cs_port_;
     uint16_t motor_spi_cs_pin_;
+
+
+    SpiCsConfig spi_cs1_config;
+    SpiCsConfig spi_cs2_config;
+
+    uint8_t ma600_cs = 1;
+    uint16_t ma600_1;
+    uint16_t ma600_2;
+
 
     GPIO_TypeDef* GearboxOutputEncoder_spi_cs_port_;
     uint16_t GearboxOutputEncoder_spi_cs_pin_;
