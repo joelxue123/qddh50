@@ -650,21 +650,37 @@ void Encoder::abs_485_cs_pin_init(){
     HAL_GPIO_WritePin(GPIOx, GPIO_Pin, GPIO_PIN_RESET);
 }
 
-bool Encoder::abs_start_transaction(){
+bool Encoder::sample(int32_t port)
+{
+    set_cs_high(1);
+    uint32_t rawVal = SPI1->DR;
+
+            
+    if(port == 1)
+    {
+        ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
+        ma600_1_pos = (ma600_1_pos  +65536 - 16384);
+        ma600_1_pos &= 0xffff;
+    }
+    else if(port == 2)
+    {
+        ma600_2_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+        ma600_2_pos &= 0xffff;
+    }
+    else
+    {return false;}
+
+
+    return true;
+}
+bool Encoder::abs_start_transaction(int32_t port){
 
     if(config_.is_high_speed_encode_query_enabled == false)
     return true;
-    
-    set_cs_low(ma600_cs); 
 
-    if(ma600_cs == 1)
-    {
-        ma600_cs = 2;
-    }
-    else if(ma600_cs == 2)
-    {
-        ma600_cs = 1;
-    }
+    
+    set_cs_low(port);
+
 
     if (mode_ & MODE_FLAG_485_ABS){
         abs_485_start_transaction();
@@ -785,13 +801,13 @@ void Encoder::abs_spi_cs_pin_init(){
     GPIO_InitStruct.Pin = motor_spi_cs_pin_;
     GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_InitStruct.Pull = GPIO_PULLUP;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(motor_spi_cs_port_, &GPIO_InitStruct);
 
     GPIO_InitStruct.Pin = spi_cs2_config.pin;
     GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
     GPIO_InitStruct.Pull = GPIO_PULLUP;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(spi_cs2_config.port, &GPIO_InitStruct);
 
     GPIO_InitStruct.Pin = GearboxOutputEncoder_spi_cs_pin_;
@@ -850,52 +866,41 @@ bool Encoder::update() {
 
             if(config_.is_high_speed_encode_query_enabled == false)
             return true;
-
-            uint32_t rawVal = SPI1->DR;
             
-
-            set_cs_high(1);
-            if(ma600_cs == 1)
-            {
-                ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
-                ma600_1_pos = (ma600_1_pos  - 16384 + 65536);
-                ma600_1_pos &= 0xffff;
-            }
-            else
-            {
-                ma600_2_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
-                ma600_2_pos &= 0xffff;
-            }
-            
+            sample(ma600_cs);
 
             int32_t diff = ma600_2_pos - ma600_1_pos;
             if (diff > 32768) diff -= 65536;
             if (diff < -32768) diff += 65536;
 
-            pos_abs_ = ma600_1_pos + diff/2;
-            pos_abs_ -= config_.offset;
-            pos_abs_ = pos_abs_ & 0xffff;
+            static int32_t diff_filter = 0;
+            int32_t diff_filter_coeff_   = 32768/100;
+            diff_filter =  (diff_filter_coeff_*diff +  (32768 - diff_filter_coeff_)*diff_filter)/32768; //滤波
+
+            pos_abs_raw_ = ma600_2_pos - diff_filter/2;
+            pos_abs_raw_ -= config_.offset;
+            pos_abs_raw_ = pos_abs_raw_ & 0xffff;
 
 
             if( true == config_.applyencoder_error_table)
             {
-                uint8_t index_low = (pos_abs_ >> 8) & 0xff;
+                uint8_t index_low = (pos_abs_raw_ >> 8) & 0xff;
                 uint8_t index_high = (index_low + 1) & 0xff;  // 处理255->0的跨越
-                uint8_t fraction = pos_abs_ & 0xff;
+                uint8_t fraction = pos_abs_raw_ & 0xff;
                 
                 // 线性插值获得精确的误差值
                 int16_t error_low = config_.encoder_error_table_[index_low]  ;
                 int16_t error_high = config_.encoder_error_table_[index_high] ;
                 int16_t error = error_low + ((error_high - error_low) * fraction) /256;
     
-                pos_abs_ += error;
-                pos_abs_ = pos_abs_ & 0xffff;
+                pos_abs_raw_ += error;
+                pos_abs_raw_ = pos_abs_raw_ & 0xffff;
 
             }
             
             //pos_abs_ = config_.cpr - pos_abs_; //取反
-
-
+            int32_t filter_coeff_   = 32768;
+            pos_abs_ =  (filter_coeff_*pos_abs_raw_ +  (32768 - filter_coeff_)*pos_abs_)/32768; //滤波
 
             bool encoder_error_detected = false;
             
@@ -925,7 +930,7 @@ bool Encoder::update() {
                 delta_enc -= config_.cpr;
             }
 
-            rawVal = *(uint32_t *)&GearboxOutputEncoder_spi_dma_rx_[0];
+            int32_t rawVal = *(uint32_t *)&GearboxOutputEncoder_spi_dma_rx_[0];
             sencond_pos_abs_ =  (GearboxOutputEncoder_spi_dma_rx_[2]<<16) | (GearboxOutputEncoder_spi_dma_rx_[3]<<8) | (GearboxOutputEncoder_spi_dma_rx_[4]&0xf8) ; 
             sencond_pos_abs_ >>= 8;
             sencond_pos_abs_ = config_.GearboxOutputEncoder_cpr - sencond_pos_abs_; //取反

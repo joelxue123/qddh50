@@ -496,7 +496,9 @@ void smooth_filter(uint32_t new_sample, struct filter_st *dc_current) {
 
 
 void sample_encoder(void ) { 
-    axis.encoder_.abs_start_transaction();
+    axis.encoder_.sample(axis.encoder_.ma600_cs);
+    axis.encoder_.ma600_cs =2;
+    axis.encoder_.abs_start_transaction(axis.encoder_.ma600_cs);
 }
 
 
@@ -748,6 +750,9 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.timing_log_[4] = TIM1->CNT;
 
     axis.signal_current_meas(); 
+    axis.encoder_.ma600_cs = 1;
+    axis.encoder_.abs_start_transaction(axis.encoder_.ma600_cs); 
+    
     
     
 }

@@ -115,6 +115,7 @@ public:
 
     int32_t ma600_1_pos =0;
     int32_t ma600_2_pos =0;
+    int32_t pos_abs_raw_ = 0;
     int32_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
@@ -160,7 +161,8 @@ public:
 
     bool abs_spi_init();
     bool abs_485_init();
-    bool abs_start_transaction();
+    bool abs_start_transaction(int32_t port);
+    bool sample(int32_t port);
     bool abs_spi_start_transaction();
     bool abs_485_start_transaction();
     void abs_spi_cb();
