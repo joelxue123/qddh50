@@ -165,6 +165,7 @@ void Encoder::setup() {
    // HAL_TIM_Encoder_Start(hw_config_.timer, TIM_CHANNEL_ALL);
    // set_idx_subscribe();
 
+   config_.is_high_speed_encode_query_enabled = false;
     error_ = ERROR_NONE;
     update_pll_gains();
 
@@ -208,6 +209,8 @@ void Encoder::setup() {
     writeMagAlphaRegister(SPI1,spi_cs2_config,0x03, 0x02);
 
 //    writeMagAlphaRegister(SPI1,0x0d, 0x0a);
+
+    config_.is_high_speed_encode_query_enabled = true;
     
 }
 
@@ -874,7 +877,7 @@ bool Encoder::update() {
             if (diff < -32768) diff += 65536;
 
             static int32_t diff_filter = 0;
-            int32_t diff_filter_coeff_   = 32768/100;
+            int32_t diff_filter_coeff_   = 32768/2; //滤波系数
             diff_filter =  (diff_filter_coeff_*diff +  (32768 - diff_filter_coeff_)*diff_filter)/32768; //滤波
 
             pos_abs_raw_ = ma600_2_pos - diff_filter/2;
