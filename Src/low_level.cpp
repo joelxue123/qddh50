@@ -496,9 +496,18 @@ void smooth_filter(uint32_t new_sample, struct filter_st *dc_current) {
 
 
 void sample_encoder(void ) { 
+    if(axis.encoder_.config_.is_high_speed_encode_query_enabled == false)
+        return ;
+    
+   if(axis.encoder_.ma600_cs !=0 )    
+   {
     axis.encoder_.sample(axis.encoder_.ma600_cs);
+   }
     axis.encoder_.ma600_cs =2;
+
     axis.encoder_.abs_start_transaction(axis.encoder_.ma600_cs);
+    axis.encoder_.abs_spi3_start_transaction();
+
 }
 
 
@@ -656,9 +665,18 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.timing_log_[3] = TIM1->CNT;
     axis.control_loop_cb(timestamp);
 
+
     
     
     axis.motor_.pwm_update_cb(timestamp + TIM_1_8_PERIOD_CLOCKS * (TIM_1_8_RCR + 1));
+
+
+    if(axis.encoder_.config_.is_high_speed_encode_query_enabled == true)
+    {
+        axis.encoder_.ma600_cs = 1;
+        axis.encoder_.abs_start_transaction(axis.encoder_.ma600_cs); 
+    }
+    
 
 // 在PWM更新时调用这个函数
    static uint8_t last_sector =5;
@@ -750,8 +768,7 @@ void pwm_trig_adc_cb(ADC_TypeDef *adc, bool injected) {
     axis.motor_.timing_log_[4] = TIM1->CNT;
 
     axis.signal_current_meas(); 
-    axis.encoder_.ma600_cs = 1;
-    axis.encoder_.abs_start_transaction(axis.encoder_.ma600_cs); 
+
     
     
     

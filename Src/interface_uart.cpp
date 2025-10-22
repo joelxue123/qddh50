@@ -234,8 +234,8 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			
 			int16_t target_pos  =    axis.encoder_.ma600_1_pos;
 			int16_t current_pos = axis.encoder_.ma600_2_pos;
-			int16_t target_vel =    axis.encoder_.ma600_1_pos - axis.encoder_.ma600_2_pos;
-			int16_t current_vel =    axis.encoder_.ma600_2_pos - axis.encoder_.ma600_1_pos;
+			int16_t target_vel =    axis.positive_erro_;
+			int16_t current_vel =  axis.negative_erro_;
 			int16_t target_cur =     axis.positive_erro_;
 			int16_t current_cur =     axis.negative_erro_;
 

@@ -31,7 +31,6 @@ void Encoder::set_cs_high(int port)
 
 void Encoder::set_cs_low(int port)
 {
-    LL_GPIO_ResetOutputPin(SPI3_Pin_CS_Port, SPI3_Pin_CS); // 设置 CS 初始为低电平（激活）
 
     if(port == 1)
     {
@@ -112,6 +111,8 @@ uint8_t readMagAlphaRegister(SPI_TypeDef *spi_hardware, SpiCsConfig &spi_cs_conf
 
     uint16_t ret =  0 ;
     ret = SPI_RW(spi_hardware,0x0000);
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
+    vTaskDelay(0);
 
     return ret;
 
@@ -155,6 +156,8 @@ uint8_t writeMagAlphaRegister(SPI_TypeDef *spi_hardware,  SpiCsConfig &spi_cs_co
     vTaskDelay(0);
 
     SPI_RW(spi_hardware,0x0000);
+    
+    LL_GPIO_SetOutputPin(spi_cs_config.port, spi_cs_config.pin); // 设置 CS 初始为高电平（非激活）
     vTaskDelay(0);
 
   return 0;
@@ -166,6 +169,7 @@ void Encoder::setup() {
    // set_idx_subscribe();
 
    config_.is_high_speed_encode_query_enabled = false;
+   vTaskDelay(100);
     error_ = ERROR_NONE;
     update_pll_gains();
 
@@ -194,16 +198,17 @@ void Encoder::setup() {
     uint8_t ret = readMagAlphaRegister(SPI1,spi_cs1_config,0X02);
     if(ret != config_.mt600_reg_value_)
     {
-      //  set_error(ERROR_NO_RESPONSE);
+        set_error(ERROR_NO_RESPONSE);
     }
-
     writeMagAlphaRegister(SPI1,spi_cs1_config,0x03, 0x02);
+
+
 
     writeMagAlphaRegister(SPI1,spi_cs2_config,0x02, config_.mt600_reg_value_);  // 180 - 200
     ret = readMagAlphaRegister(SPI1,spi_cs2_config,0X02);
     if(ret != config_.mt600_reg_value_)
     {
-      //  set_error(ERROR_NO_RESPONSE);
+        set_error(ERROR_NO_RESPONSE);
     }
 
     writeMagAlphaRegister(SPI1,spi_cs2_config,0x03, 0x02);
@@ -655,19 +660,27 @@ void Encoder::abs_485_cs_pin_init(){
 
 bool Encoder::sample(int32_t port)
 {
+    
+    if(update_flag_ != true)
+    {
+        return false;
+    }
     set_cs_high(1);
+    update_flag_ = false;
+
     uint32_t rawVal = SPI1->DR;
 
             
     if(port == 1)
     {
         ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
-        ma600_1_pos = (ma600_1_pos  +65536 - 16384);
+        
         ma600_1_pos &= 0xffff;
     }
     else if(port == 2)
     {
         ma600_2_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
+        ma600_2_pos = (ma600_2_pos +65536 - 16384);
         ma600_2_pos &= 0xffff;
     }
     else
@@ -681,7 +694,7 @@ bool Encoder::abs_start_transaction(int32_t port){
     if(config_.is_high_speed_encode_query_enabled == false)
     return true;
 
-    
+    update_flag_ = true;
     set_cs_low(port);
 
 
@@ -690,7 +703,7 @@ bool Encoder::abs_start_transaction(int32_t port){
     }
     else if(mode_ & MODE_FLAG_ABS)
     {
-        abs_spi_start_transaction();
+        abs_spi1_start_transaction();
         //abs_spi_pos_updated_ = false;
     }
     else
@@ -708,12 +721,23 @@ bool Encoder::abs_485_start_transaction(){
 }
 
 
-bool Encoder::abs_spi_start_transaction(){
+bool Encoder::abs_spi1_start_transaction(){
 
     if (mode_ & MODE_FLAG_ABS){
 
-        SPI3_TransferDMA((uint8_t*)GearboxOutputEncoder_spi_dma_tx_,(uint8_t*)GearboxOutputEncoder_spi_dma_rx_,6);
         SPI1->DR =0;
+
+        abs_spi_pos_updated_ = true;
+    }
+    return true;
+}
+
+bool Encoder::abs_spi3_start_transaction(){
+
+    LL_GPIO_ResetOutputPin(SPI3_Pin_CS_Port, SPI3_Pin_CS); // 设置 CS 初始为低电平（激活）
+    if (mode_ & MODE_FLAG_ABS){
+
+        SPI3_TransferDMA((uint8_t*)GearboxOutputEncoder_spi_dma_tx_,(uint8_t*)GearboxOutputEncoder_spi_dma_rx_,6);
 
         abs_spi_pos_updated_ = true;
     }
@@ -871,13 +895,15 @@ bool Encoder::update() {
             return true;
             
             sample(ma600_cs);
+            
+
 
             int32_t diff = ma600_2_pos - ma600_1_pos;
             if (diff > 32768) diff -= 65536;
             if (diff < -32768) diff += 65536;
 
             static int32_t diff_filter = 0;
-            int32_t diff_filter_coeff_   = 32768/2; //滤波系数
+            int32_t diff_filter_coeff_   = 32768; //滤波系数
             diff_filter =  (diff_filter_coeff_*diff +  (32768 - diff_filter_coeff_)*diff_filter)/32768; //滤波
 
             pos_abs_raw_ = ma600_2_pos - diff_filter/2;

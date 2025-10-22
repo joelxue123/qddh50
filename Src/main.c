@@ -1550,7 +1550,7 @@ static void MX_SPI1_Init(void)
     GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
     LL_GPIO_Init(SPI1_Pin_CS_Port, &GPIO_InitStruct);
 
         // 在 MX_SPI1_Init 函数中 LL_GPIO_Init(GPIOD, &GPIO_InitStruct) 后添加：
@@ -1560,7 +1560,7 @@ static void MX_SPI1_Init(void)
     GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
     GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+    GPIO_InitStruct.Pull = LL_GPIO_PULL_UP;
     LL_GPIO_Init(SPI1_Pin_CS_2_Port, &GPIO_InitStruct);
 
         // 在 MX_SPI1_Init 函数中 LL_GPIO_Init(GPIOD, &GPIO_InitStruct) 后添加：

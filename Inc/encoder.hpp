@@ -113,6 +113,7 @@ public:
     float expected_encoder_delta_ = 0;
     float calib_erro_ = 0;
 
+    bool update_flag_ = false;
     int32_t ma600_1_pos =0;
     int32_t ma600_2_pos =0;
     int32_t pos_abs_raw_ = 0;
@@ -163,7 +164,8 @@ public:
     bool abs_485_init();
     bool abs_start_transaction(int32_t port);
     bool sample(int32_t port);
-    bool abs_spi_start_transaction();
+    bool abs_spi1_start_transaction();
+    bool abs_spi3_start_transaction();
     bool abs_485_start_transaction();
     void abs_spi_cb();
     void abs_spi_cs_pin_init();
@@ -192,7 +194,7 @@ public:
     SpiCsConfig spi_cs1_config;
     SpiCsConfig spi_cs2_config;
 
-    uint8_t ma600_cs = 1;
+    uint8_t ma600_cs = 0;
     uint16_t ma600_1;
     uint16_t ma600_2;
 
