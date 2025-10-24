@@ -5,6 +5,7 @@
 #include "interfaces.hpp"
 #include "controller.hpp"
 #include "spi.h"
+#include "main_.hpp"
 
 
 Encoder::Encoder(const EncoderHardwareConfig_t& hw_config,
@@ -674,13 +675,17 @@ bool Encoder::sample(int32_t port)
     if(port == 1)
     {
         ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
-        
+        #if ENCODER_CS1_90DEG_COMP
+            ma600_1_pos = (ma600_1_pos +65536 - 16384);
+        #endif
         ma600_1_pos &= 0xffff;
     }
     else if(port == 2)
     {
         ma600_2_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00)) ;
-        ma600_2_pos = (ma600_2_pos +65536 - 16384);
+        #if ENCODER_CS2_90DEG_COMP
+            ma600_2_pos = (ma600_2_pos +65536 - 16384);
+        #endif
         ma600_2_pos &= 0xffff;
     }
     else

@@ -143,6 +143,8 @@ void Axis::set_axis_current(int16_t current)
 // @brief Does Nothing
 void Axis::setup() {
 
+     config_.speed_base =25.0f; //临时改一下
+
     speed_base_inverse_ = 1.0f / config_.speed_base;
     position_base_inverse_ = 1.0f / config_.position_base;
     gear_ratio_inverse_  = 1.0f/motor_.config_.gear_ratio;

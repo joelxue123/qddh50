@@ -19,8 +19,7 @@ BoardConfig_t board_config;
 
 const float fet_thermistor_poly_coeffs[] =
     {257.61f, -324.08f,  258.34f, -23.12f};  //3300 Ohm
-const float fet_thermistor_poly_coeffs2[] =
-    {257.61f, -324.08f,  258.34f, -23.12f};  //3300 Ohm{432.91f,-634.23f, 383.988f, -62.37f};  //100000 Ohm
+
 const size_t fet_thermistor_num_coeffs = sizeof(fet_thermistor_poly_coeffs)/sizeof(fet_thermistor_poly_coeffs[1]);
 
 
