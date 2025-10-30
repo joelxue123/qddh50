@@ -61,8 +61,8 @@ void encos_ack_type_5(Axis* &axis, int32_t query_info)
 
 
     txmsg.buf[0] = state.erro & ((1 << 5) - 1);
-    txmsg.buf[0] |= 5 << 5;
-    txmsg.buf[1] = query_info & 0xFF;
+    txmsg.buf[0] |= (5 << 5);
+    txmsg.buf[1] = 0x01;
     txmsg.len = 6;
 
     // Union for safe float-to-bytes conversion
@@ -103,8 +103,8 @@ void encos_cmd_handle(Axis* axis, can_Message_t& msg)
     switch (msg.len) {
         case 2: 
             {
-                encos_curr_brake_cmd_t *cmd = (encos_curr_brake_cmd_t *)&(msg.buf[0]);
-                switch (cmd->mode) {
+                uint8_t mode = (msg.buf[0] >> 5);
+                switch (mode) {
                     case 7:
                         {
                             int32_t query_info = msg.buf[1];
@@ -112,6 +112,7 @@ void encos_cmd_handle(Axis* axis, can_Message_t& msg)
                         }
                         break;
                     default:
+                        encos_ack_type_5(axis, 1);
                         break;
                 }
             }
@@ -291,8 +292,8 @@ void encos_cmd_handle(Axis* axis, can_Message_t& msg)
 void CANEncos::handle_can_message(can_Message_t& msg)
 {
 
-    if (axis.config_.can_node_id_extended != msg.isExt)
-        return;
+   // if (axis.config_.can_node_id_extended != msg.isExt)
+   //     return;
 
     if (0x7FF == msg.id) {
         encos_cmd_handle(&axis, msg);

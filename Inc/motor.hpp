@@ -63,7 +63,7 @@ public:
         float async_phase_offset; // [rad electrical]
     };
     
-     float CALIBRATION_INCREMENT = 1.0f;
+     
     // NOTE: for gimbal motors, all units of Nm are instead V.
     // example: vel_gain is [V/(turn/s)] instead of [Nm/(turn/s)]
     // example: current_lim and calibration_current will instead determine the maximum voltage applied to the motor.

@@ -96,8 +96,12 @@ static const OD_Entry_t OD_List[] = {
     {0x2042, 0, OD_REAL32_RW, &axis.fet_thermistor_.config_.temp_limit_lower},
     {0x2043, 0, OD_REAL32_RW, &axis.fet_thermistor_.config_.temp_limit_upper},
   
-    // can parameter
+    // 通信配置
     {0x2050, 0, OD_INT8_RW, &axis.config_.enable_watchdog},
+    {0x2051, 0, OD_REAL32_RW, &axis.config_.current_base},
+    {0x2052, 0, OD_REAL32_RW, &axis.config_.speed_base},
+    {0x2053, 0, OD_REAL32_RW, &axis.config_.position_base},
+
 
 
     // Runtime Parameters (0x3000-0x3FFF)

@@ -20,7 +20,7 @@
 #define MOTOR_MODEL_7025    1
 #define MOTOR_MODEL_8025    2
 
-#define MOTOR_MODEL_SELECTED  MOTOR_MODEL_7025  // 默认7025
+#define MOTOR_MODEL_SELECTED  MOTOR_MODEL_5025  // 默认5025
 // 根据电机型号配置参数的宏
 #if MOTOR_MODEL_SELECTED == MOTOR_MODEL_5025
     // ─────────────── QDD-5025 配置 ───────────────
@@ -30,6 +30,9 @@
     #define ENCODER_CS2_90DEG_COMP      0          
     const float fet_thermistor_poly_coeffs2[] =
     {432.91f,-634.23f, 383.988f, -62.37f};  //100000 Ohm
+
+    const float CALIBRATION_INCREMENT = 1.0f;
+    const float CURRENT_CALIBRATION_INCREMENT = 1.0f;
 
 #elif MOTOR_MODEL_SELECTED == MOTOR_MODEL_7025
 
@@ -41,6 +44,11 @@
     
     const float fet_thermistor_poly_coeffs2[] =
     {257.61f, -324.08f,  258.34f, -23.12f};  //3300 Ohm
+    
+    const float CALIBRATION_INCREMENT = 0.5f;
+    const float CURRENT_CALIBRATION_INCREMENT = 1.0f;
+   
+
 
 #else
     #error "未定义的电机型号! 请在 main_.hpp 中设置 MOTOR_MODEL_SELECTED"

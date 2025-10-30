@@ -94,7 +94,7 @@ int16_t *  Axis::get_pos_src(bool is_gear_position){
 void Axis::get_axis_state(axis_state_t* state)
 {
 
-    float actual_torque = motor_.convert_torque_from_current(motor_.current_control_.Iq_measured_, motor_.config_.CURRENT2TORQUE_COEFF_POSITIVE,motor_.config_.CURRENT2TORQUE_COEFF_NEGATIVE, NUM_LINEARITY_SEG,  motor_.CALIBRATION_INCREMENT);
+    float actual_torque = motor_.convert_torque_from_current(motor_.current_control_.Iq_measured_, motor_.config_.CURRENT2TORQUE_COEFF_POSITIVE,motor_.config_.CURRENT2TORQUE_COEFF_NEGATIVE, NUM_LINEARITY_SEG,  CURRENT_CALIBRATION_INCREMENT);
 
     state->erro =  axis_state_.erro;
     
@@ -142,8 +142,6 @@ void Axis::set_axis_current(int16_t current)
 
 // @brief Does Nothing
 void Axis::setup() {
-
-     config_.speed_base =25.0f; //临时改一下
 
     speed_base_inverse_ = 1.0f / config_.speed_base;
     position_base_inverse_ = 1.0f / config_.position_base;

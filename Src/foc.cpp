@@ -341,6 +341,9 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
     float mod_to_V = 0.6666666f * vbus_voltage;
     float V_to_mod = 1.0f / mod_to_V;
 
+    auto [p_gain, i_gain] = *pi_gains_;
+    auto [Id, Iq] = *Idq;
+    auto [Id_setpoint, Iq_setpoint] = *Idq_setpoint_;
 
     if (enable_current_control_) {
         // Current control mode
@@ -356,18 +359,18 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
         Vd = 0.f;
         Vq = 0.f;
 
-        if(0)//motor_->config_.R_wL_FF_enable == true)
+        if(motor_->config_.R_wL_FF_enable == true)
         {
             float pm_flux_linkage=0;
             dec_vd_ = 0;
             dec_vq_  =0;
 
             pm_flux_linkage =  0.44f*motor_->config_.torque_constant/ (motor_->config_.pole_pairs);
-            // dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
+            dec_vd_  -= Iq_measured_ * phase_vel * motor_->config_.phase_inductance;
             // dec_vd_ += motor_->config_.phase_resistance * Id_measured_ *0.5f;
         
-            // dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
-            // dec_vq_ += Iq_measured_ * motor_->config_.phase_resistance * 0.5f;
+            dec_vq_ = Id_measured_ * phase_vel * motor_->config_.phase_inductance;
+          //  dec_vq_ += Iq_setpoint * motor_->config_.phase_resistance ;
 
 
             dec_bemf_ = phase_vel * pm_flux_linkage;
@@ -387,9 +390,7 @@ ODriveIntf::MotorIntf::Error FieldOrientedController::get_alpha_beta_output(
             Vq = dec_vq_ ;
         }
 
-        auto [p_gain, i_gain] = *pi_gains_;
-        auto [Id, Iq] = *Idq;
-        auto [Id_setpoint, Iq_setpoint] = *Idq_setpoint_;
+        
 
 
         if (enable_flux_weakening_) {
