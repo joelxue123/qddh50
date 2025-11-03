@@ -20,7 +20,7 @@
 #define MOTOR_MODEL_7025    1
 #define MOTOR_MODEL_8025    2
 
-#define MOTOR_MODEL_SELECTED  MOTOR_MODEL_7025  // 默认5025
+#define MOTOR_MODEL_SELECTED  MOTOR_MODEL_5025  // 默认5025
 // 根据电机型号配置参数的宏
 #if MOTOR_MODEL_SELECTED == MOTOR_MODEL_5025
     // ─────────────── QDD-5025 配置 ───────────────
