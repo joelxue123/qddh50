@@ -178,37 +178,6 @@ void OpenLoopController::update(uint32_t timestamp) {
         
         }
 
-        if(axis_->encoder_.config_.applyencoder_error_table == true)
-        {
-                        // ✅ 检查编码器误差表的有效性
-            int16_t min_error = INT16_MAX;
-            int16_t max_error = INT16_MIN;
-                        // ✅ 遍历误差表找到最大值和最小值
-            for (int i = 0; i < 256; i++) {
-                
-                int16_t error_value = axis_->encoder_.config_.encoder_error_table_[i];
-                
-                // 跳过未初始化的值（假设0为未初始化）
-                if (error_value == 0) {
-                    continue;
-                }
-                
-                if (error_value < min_error) {
-                    min_error = error_value;
-                }
-                if (error_value > max_error) {
-                    max_error = error_value;
-                }
-            }
-
-            if (max_error - min_error > 1000) {
-                // ✅ 误差范围过大，说明编码器误差表无效
-                axis_->encoder_.config_.applyencoder_error_table = false;
-            }
-
-              axis_->encoder_.set_error(Encoder::ERROR_NOISE);
-
-        }
 
         axis_->positive_erro_ = axis_->encoder_.positive_erro[current_index];
         axis_->negative_erro_ = axis_->encoder_.negative_erro[current_index];

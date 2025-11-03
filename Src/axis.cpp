@@ -579,6 +579,36 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
     }
 
 
+
+                // ✅ 检查编码器误差表的有效性
+    int16_t min_error = INT16_MAX;
+    int16_t max_error = INT16_MIN;
+                // ✅ 遍历误差表找到最大值和最小值
+    for (int i = 0; i < 256; i++) {
+        
+        int16_t error_value = encoder_.config_.encoder_error_table_[i];
+        
+        // 跳过未初始化的值（假设0为未初始化）
+        if (error_value == 0) {
+            continue;
+        }
+        
+        if (error_value < min_error) {
+            min_error = error_value;
+        }
+        if (error_value > max_error) {
+            max_error = error_value;
+        }
+    }
+
+    if (max_error - min_error > 1000) {
+        // ✅ 误差范围过大，说明编码器误差表无效
+        encoder_.config_.applyencoder_error_table = false;
+        encoder_.set_error(Encoder::ERROR_NOISE);
+    }
+
+        
+
         // Activate index pin as soon as target velocity was reached. This is
         // to avoid hitting the index from the wrong direction.
         if (reached_target_vel && !encoder_.index_found_ && !subscribed_to_idx_once) {
