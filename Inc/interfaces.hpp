@@ -192,6 +192,7 @@ public:
                 ERROR_ABS_SPI_TIMEOUT            = 0x00000040,
                 ERROR_ABS_SPI_COM_FAIL           = 0x00000080,
                 ERROR_ABS_SPI_NOT_READY          = 0x00000100,
+                ERROR_NOISE                      = 0x00000200,
                 ERROR_ABS_SPI_DATA_ERRO          = 0x10000000,
             };
             enum Mode {
