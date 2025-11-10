@@ -517,7 +517,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
         
             // scan forward
-    float calib_scan_distance = 80.0f * M_PI;
+    float calib_scan_distance = 60.0f * M_PI;
     while ((requested_state_ == Axis::AXIS_STATE_UNDEFINED) && motor_.is_armed_) {
         bool reached_target_dist = open_loop_controller_.total_distance_no_wrap_>= calib_scan_distance;
         if (reached_target_dist) {
@@ -603,10 +603,13 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
 
     if (max_error - min_error > 1000) {
         // ✅ 误差范围过大，说明编码器误差表无效
+
         encoder_.config_.applyencoder_error_table = false;
         encoder_.set_error(Encoder::ERROR_NOISE);
     }
 
+    encoder_.abs_error_range_ = max_error - min_error;
+    
         
 
         // Activate index pin as soon as target velocity was reached. This is

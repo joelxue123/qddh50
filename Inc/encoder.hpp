@@ -198,6 +198,8 @@ public:
     uint16_t ma600_1;
     uint16_t ma600_2;
 
+    uint16_t abs_error_range_ = 0;
+
 
     GPIO_TypeDef* GearboxOutputEncoder_spi_cs_port_;
     uint16_t GearboxOutputEncoder_spi_cs_pin_;

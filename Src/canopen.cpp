@@ -67,6 +67,7 @@ static const OD_Entry_t OD_List[] = {
     {0x2025, 0, OD_REAL32_RW, &axis.encoder_.config_.bandwidth},
     {0x2026, 0, OD_INT8_RW, &axis.encoder_.config_.mt600_reg_value_},
     {0x2027, 0, OD_INT8_RW, &axis.encoder_.config_.applyencoder_error_table},
+    {0x2028, 0, OD_INT16_RW, &axis.encoder_.abs_error_range_},
 
     
     // Sub Encoder Parameters  
