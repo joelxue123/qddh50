@@ -75,6 +75,7 @@ static const OD_Entry_t OD_List[] = {
     {0x202b, 0, OD_INT32_RW, &axis.encoder_.config_.Gearoffset},
     {0x202c, 0, OD_INT8_RW, &axis.is_gear_position_used_},
     {0x202d,0, OD_INT8_RW, &axis.reset_zero_pos_},
+    {0x202e, 0, OD_INT16_RW, &axis.encoder_.max_allowed_pos_error_},
 
 
 

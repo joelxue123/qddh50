@@ -601,7 +601,7 @@ bool Axis::run_lockin_spin(const LockinConfig_t &lockin_config, bool remain_arme
         }
     }
 
-    if (max_error - min_error > 1000) {
+    if (max_error - min_error > encoder_.max_allowed_pos_error_) {
         // ✅ 误差范围过大，说明编码器误差表无效
 
         encoder_.config_.applyencoder_error_table = false;
