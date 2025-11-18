@@ -11,6 +11,9 @@
 #include  "current_limiter.hpp"
 #include "utils.hpp"
 #include "CurrentTest.hpp"
+#include "global_config.hpp"
+
+
 
 class Motor;
 class Controller;
@@ -23,11 +26,11 @@ class ThermistorCurrentLimiter;
 class Axis : public ODriveIntf::AxisIntf{
 public:
     struct LockinConfig_t {
-        float current = 5.0f;           // [A]
+        float current = LUCKIN_CURRENT;           // [A]
         float ramp_time = 0.4f;          // [s]
         float ramp_distance = 1 * M_PI;  // [rad]
-        float accel = 20.0f;     // [rad/s^2]
-        float vel = 5.0f; // [rad/s]
+        float accel = 10.0f;     // [rad/s^2]
+        float vel = 10.0f; // [rad/s]
         float finish_distance = 100.0f;  // [rad]
         bool finish_on_vel = false;
         bool finish_on_distance = false;
@@ -113,7 +116,7 @@ public:
         uint32_t ext_cfg[PARAM_LEN];
         float position_base = 12.5f;
         float speed_base = 18.0f;
-        float current_base = 60.0f;    
+        float current_base = CURRENT_BASE;
         bool  gear_vel_used = false;    
         // custom setters
         Axis* parent = nullptr;

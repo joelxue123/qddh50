@@ -11,7 +11,7 @@
 #include "current_limiter.hpp"
 #include "foc.hpp"
 #include <algorithm>  // Add this for std::clamp
-
+#include "global_config.hpp"
 
 class FieldOrientedController;
 class Axis;
@@ -72,23 +72,23 @@ public:
         uint16_t pole_pairs = 10;
         uint16_t gear_ratio = 25;
         float motor_torque_base = 60.0f; // [Nm]
-        float calibration_current = 5.0f;    // [A]
+        float calibration_current = CALIBRATION_CURRENT;    // [A]
         float resistance_calib_max_voltage = 16.0f; // [V] - You may need to increase this if this voltage isn't sufficient to drive calibration_current through the motor.
-        float phase_inductance = 0.00045f;        // to be set by measure_phase_inductance
-        float phase_resistance = 0.50f;        // to be set by measure_phase_resistance
-        float torque_constant = 0.06f;         // [Nm/A] for PM motors, [Nm/A^2] for induction motors. Equal to 8.27/Kv of the motor
+        float phase_inductance = PHASE_INDUCTANCE;        // to be set by measure_phase_inductance
+        float phase_resistance = PHASE_RESISTANCE;        // to be set by measure_phase_resistance
+        float torque_constant = TORQUE_CONSTANT;         // [Nm/A] for PM motors, [Nm/A^2] for induction motors. Equal to 8.27/Kv of the motor
         int32_t direction = 1;                // 1 or -1 (0 = unspecified)
         MotorType motor_type = MOTOR_TYPE_HIGH_CURRENT;
         // Read out max_allowed_current to see max supported value for current_lim.
         // float current_lim = 70.0f; //[A]
-        float current_lim = 35.0f;          //[A]
+        float current_lim = CURRENT_LIM;          //[A]
         float thermal_protection_time = 5.0f;    // Maximum i2t time constant for I2t protection [s]
-        float torque_lim = 50.f;//std::numeric_limits<float>::infinity();           //[Nm]. 
+        float torque_lim = TORQUE_LIM;//std::numeric_limits<float>::infinity();           //[Nm]. 
         // Value used to compute shunt amplifier gains
         float requested_current_range = 60.0f; // [A]
-        float current_control_bandwidth = 4000.0f;  // [rad/s]
-        float peak_current = 27.0f;
-        float nominal_current = 10.0f;
+        float current_control_bandwidth = CURRENT_CONTROL_BANDWIDTH;  // [rad/s]
+        float peak_current = PEAK_CURRENT;
+        float nominal_current = MOTOR_NOMINAL_CURRENT;
   
 
         float TORQUE_LINEARITY_POSITIVE[NUM_LINEARITY_SEG]={1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1};
