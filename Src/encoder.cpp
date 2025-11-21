@@ -490,7 +490,7 @@ bool Encoder::run_offset_calibration() {
 
 
         // go to start position of forward scan for start_lock_duration to get ready to scan
-    for (size_t i = 0; i < (size_t)(start_lock_duration * 5000.0f); ++i) {
+    for (size_t i = 0; i < (size_t)(start_lock_duration * 2000.0f); ++i) {
         if (!axis_->motor_.is_armed_) {
             return false; // TODO: return "disarmed" error code
         }

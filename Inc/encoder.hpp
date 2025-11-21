@@ -120,7 +120,7 @@ public:
     int32_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;
     float spi_error_rate_ = 0.0f;
-    uint16_t max_allowed_pos_error_ = 1000;
+    uint16_t max_allowed_pos_error_ = 1500;
 
     int32_t offset2 = 0;
 
