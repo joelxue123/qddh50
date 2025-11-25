@@ -17,7 +17,9 @@
     
     // 编码器配置
     #define ENCODER_CS1_90DEG_COMP      1           
-    #define ENCODER_CS2_90DEG_COMP      0          
+    #define ENCODER_CS2_90DEG_COMP      0      
+    const bool encoder_2_is_first = true;
+    
     const float fet_thermistor_poly_coeffs2[] =
     {432.91f,-634.23f, 383.988f, -62.37f};  //100000 Ohm
 
@@ -48,7 +50,8 @@
     // 编码器配置
     #define ENCODER_CS1_90DEG_COMP      0          
     #define ENCODER_CS2_90DEG_COMP      1      
-    
+
+    const bool encoder_2_is_first = false;
     const float fet_thermistor_poly_coeffs2[] =
     {257.61f, -324.08f,  258.34f, -23.12f};  //3300 Ohm
     

@@ -114,8 +114,9 @@ public:
     float calib_erro_ = 0;
 
     bool update_flag_ = false;
-    int32_t ma600_1_pos =0;
-    int32_t ma600_2_pos =0;
+    int16_t ma600_1_pos =0;
+    int16_t ma600_2_pos =0;
+    bool ma600_2_trust = true;
     int32_t pos_abs_raw_ = 0;
     int32_t pos_abs_ = 0;
     int32_t sencond_pos_abs_ = 0;

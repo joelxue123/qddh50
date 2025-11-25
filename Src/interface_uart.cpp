@@ -236,7 +236,7 @@ void UART_ParseFrame_(uint8_t* pdata) {
 			int16_t current_pos = axis.encoder_.ma600_2_pos;
 			int16_t target_vel =    axis.positive_erro_;
 			int16_t current_vel =     axis.negative_erro_;
-			int16_t target_cur =       axis.motor_.current_control_.Iq_measured_filter_ * 1000;
+			int16_t target_cur =       axis.encoder_.ma600_2_trust;
 			int16_t current_cur =       axis.motor_.current_control_.Iq_measured_filter_ * 1000;
 
 

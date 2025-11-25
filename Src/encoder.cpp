@@ -677,6 +677,7 @@ bool Encoder::sample(int32_t port)
         ma600_1_pos =  ((rawVal & 0x000000ff)) | ( (rawVal & 0x0000ff00));
         #if ENCODER_CS1_90DEG_COMP
             ma600_1_pos = (ma600_1_pos +65536 - 16384);
+            
         #endif
         ma600_1_pos &= 0xffff;
     }
@@ -687,9 +688,12 @@ bool Encoder::sample(int32_t port)
             ma600_2_pos = (ma600_2_pos +65536 - 16384);
         #endif
         ma600_2_pos &= 0xffff;
+
     }
     else
     {return false;}
+
+
 
 
     return true;
@@ -906,12 +910,62 @@ bool Encoder::update() {
             int32_t diff = ma600_2_pos - ma600_1_pos;
             if (diff > 32768) diff -= 65536;
             if (diff < -32768) diff += 65536;
-
+            static bool first_run = true;
+            static int32_t last_diff = 0;
             static int32_t diff_filter = 0;
+
+            if (first_run) { 
+                first_run = false;
+                diff_filter = diff;
+
+            }
+
             int32_t diff_filter_coeff_   = 32768; //滤波系数
             diff_filter =  (diff_filter_coeff_*diff +  (32768 - diff_filter_coeff_)*diff_filter)/32768; //滤波
+            if(abs(diff - last_diff) > 400) //突变检测
+            {
+                diff_filter = last_diff; //突变时保持不变
+            }
+            else
+            {
+                last_diff = diff;
+            }
+            
+            // ✅ 改进的可信区间检测（边界条件正确）
+            
 
-            pos_abs_raw_ = ma600_2_pos - diff_filter/2;
+            // 区间1: 0度位置附近 [-8192, 8192]
+            if (ma600_2_pos >= -8192 && ma600_2_pos <= 8192) {
+                ma600_2_trust = true;
+            }
+            // 区间2: 180度位置附近（负侧）[-32768, -24576]
+            else if (ma600_2_pos >= -32768 && ma600_2_pos <= -24576) {
+                ma600_2_trust = true;
+            }
+            // 区间3: 180度位置附近（正侧）[24576, 32767]
+            else if (ma600_2_pos >= 24576 && ma600_2_pos <= 32767) {
+                ma600_2_trust = true;
+            }
+            else {
+                ma600_2_trust = false;
+            }
+
+            if((false == encoder_2_is_first))
+            {
+                ma600_2_trust = !ma600_2_trust;
+            }
+
+            ma600_2_trust = true;
+            if(ma600_2_trust)
+            {
+                pos_abs_raw_ = ma600_2_pos - diff_filter/2;
+            }
+            else
+            {
+                pos_abs_raw_ = ma600_1_pos + diff_filter/2;
+            }
+            
+
             pos_abs_raw_ -= config_.offset;
             pos_abs_raw_ = pos_abs_raw_ & 0xffff;
 
