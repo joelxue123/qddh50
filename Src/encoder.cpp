@@ -955,7 +955,7 @@ bool Encoder::update() {
                 ma600_2_trust = !ma600_2_trust;
             }
 
-            ma600_2_trust = true;
+          //  ma600_2_trust = true;  //仅仅在5025使用
             if(ma600_2_trust)
             {
                 pos_abs_raw_ = ma600_2_pos - diff_filter/2;

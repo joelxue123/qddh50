@@ -47,6 +47,18 @@ void encos_ack_type_1(Axis* &axis)
 
     odCAN.write(txmsg);
 }
+void can_ack(Axis* axis, uint8_t * buf, int32_t len)
+{
+     can_Message_t txmsg;
+    txmsg.id = axis->config_.can_node_id;
+    txmsg.isExt = axis->config_.can_node_id_extended;
+    txmsg.len = len;
+
+    memcpy(txmsg.buf, buf, len);
+    odCAN.write(txmsg);
+
+}
+
 
 void encos_ack_type_5(Axis* &axis, int32_t query_info)
 {
@@ -100,6 +112,10 @@ void encos_ack_type_5(Axis* &axis, int32_t query_info)
 void encos_cmd_handle(Axis* axis, can_Message_t& msg)
 {
     if (axis->config_.can_node_id == msg.id) {
+
+    can_ack(axis, msg.buf, msg.len); //测试用途
+    return;
+
     switch (msg.len) {
         case 2: 
             {
