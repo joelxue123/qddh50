@@ -113,9 +113,6 @@ void encos_cmd_handle(Axis* axis, can_Message_t& msg)
 {
     if (axis->config_.can_node_id == msg.id) {
 
-    can_ack(axis, msg.buf, msg.len); //测试用途
-    return;
-
     switch (msg.len) {
         case 2: 
             {

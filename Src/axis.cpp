@@ -99,7 +99,8 @@ void Axis::get_axis_state(axis_state_t* state)
     state->erro =  axis_state_.erro;
     
     
-    state->pos = saturation((int32_t)( *pos_src_ +32768),0,65535 );   // 2pi*12.5*32768
+    //state->pos = saturation((int32_t)( *pos_src_ +32768),0,65535 );   // 2pi*12.5*32768
+    state->pos = controller_.input_torque_pu_q11_;
 
 
     state->vel = saturation((int32_t)(encoder_.gear_vel_estimate_rad_pu_q11_  + 2048),0,4095);   // 1/2/pi/36*2048/16将速度的系数再减半 22.3402f
